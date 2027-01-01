@@ -227,6 +227,15 @@ k \approx \frac{\pi}{4}\sqrt{\frac{N}{M}}
 
 ---
 
+## **The gap grows**
+
+![Number of checks with and without Grover](images/week12/growth.png)
+
+- 100 times more answers: the simple search needs 100 times more checks, Grover only **10** times more.
+- For small $N$ there is almost no difference.
+
+---
+
 ## **Live simulation: Grover**
 
 ![Grover simulator, after the first mirror](images/week12/sim-grover.png)

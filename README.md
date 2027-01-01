@@ -61,15 +61,22 @@ No required textbook. But, lecture notes are mostly based on
 
 You can work on the projects in groups of 1-3 people. All projects include a Python implementation.
 
+Example project sheets: [basic project 1](hws-projects/basic-project-1.md), [basic project 2](hws-projects/basic-project-2.md), [big project](hws-projects/big-project.md)
+
+> **Reminder:** these projects are only examples. The real assignments, their dates and their points may be different. Use the version that is given in class.
+
 
 ### **Course Schedule and Lecture Notes**
 Each week has three 45-minute parts.
 
-*The lecture notes are being updated to follow this schedule. Until a week's notes are ready, its link opens last year's version, which may cover the topics in a different order.*
+- **Lectures** are Markdown slides with the week number in the name (`05a`, `05b` if a week has two topics). Each one also has a PDF.
+- **Code and simulations** are in [examples](examples), in a folder with the same week number. The `.ipynb` files open directly on GitHub. To run an `.html` simulation, download the file and open it in your browser.
+- Last year's lecture notes are in [last-year](last-year).
 
 **Week 1: From the physical world to vectors**  
 *Why does adding a third polarizer let light through?*  
-lecture note: [lecture1](lecture1.md)  
+lecture note: [01](01-physical-world-to-vectors.md) ([pdf](01-physical-world-to-vectors.pdf))  
+examples: [polarizer simulator](examples/01/polarizers.html), [notebook](examples/01/polarizers.ipynb)  
 reading: [Thirty years of quantum computing](https://doi.org/10.1088/2058-9565/ade0e4), David P DiVincenzo, Quantum Sci. Technol. 10 (2025) 030501.
 - Polarization and Stern-Gerlach experiments, measurement, the qubit
 - **Math when needed:** vectors, basis, length, projection, inner product
@@ -78,7 +85,8 @@ reading: [Thirty years of quantum computing](https://doi.org/10.1088/2058-9565/a
 
 **Week 2: Hilbert space and the Bloch sphere**  
 *What do real arrows fail to describe?*  
-lecture note: [lecture2](lecture2.md)  
+lecture notes: [02a](02a-complex-numbers-hilbert-space.md) ([pdf](02a-complex-numbers-hilbert-space.pdf)), [02b](02b-bloch-sphere-rotations.md) ([pdf](02b-bloch-sphere-rotations.pdf))  
+examples: [Bloch sphere simulator](examples/02/bloch-sphere.html), [interference](examples/02/interference.ipynb), [rotations](examples/02/rotations.ipynb)  
 reading (optional physics for curious): [Geometric Quantum mechanics (physics-geometry)](https://arxiv.org/abs/quant-ph/9906086)
 - Circular polarization and interference, qubit state, phase, rotation gates, postulates of quantum mechanics
 - **Math when needed:** complex numbers, Hilbert space, change of basis, unitary matrices
@@ -86,7 +94,8 @@ reading (optional physics for curious): [Geometric Quantum mechanics (physics-ge
 
 **Week 3: One qubit as an AI model**  
 *Can a single qubit learn sin(x)?*  
-lecture note: [lecture2](lecture2.md)  
+lecture note: [03](03-one-qubit-ai-model.md) ([pdf](03-one-qubit-ai-model.pdf))  
+examples: [one-qubit model](examples/03/one-qubit-model.ipynb)  
 practice for weeks 1-3 (not graded): [homework 1](hws-projects/hw1.md)
 - Encoding data, trainable rotations, expectation values, regression with train/test split
 - **Math when needed:** Hermitian matrices, eigenvalues and eigenvectors, expectation, gradient
@@ -95,7 +104,8 @@ practice for weeks 1-3 (not graded): [homework 1](hws-projects/hw1.md)
 
 **Week 4: Two qubits and entanglement**  
 *How do we describe two systems together, and how do we test that they are entangled?*  
-lecture note: [lecture3](lecture3.md)
+lecture notes: [04a](04a-two-qubits-entanglement.md) ([pdf](04a-two-qubits-entanglement.pdf)), [04b](04b-chsh-bell-test.md) ([pdf](04b-chsh-bell-test.pdf))  
+examples: [two qubits](examples/04/two-qubits.ipynb), [CHSH](examples/04/chsh.ipynb)
 - CNOT, Bell states, superdense coding, CHSH test
 - **Math when needed:** tensor product, product states versus entangled states
 - **Simulation:** measuring Bell states, CHSH value above the classical limit
@@ -103,16 +113,18 @@ lecture note: [lecture3](lecture3.md)
 
 **Week 5: Teleportation and quantum key distribution (QKD)**  
 *How can Alice and Bob share a secret key and know if someone listened?*  
-lecture notes: [lecture3](lecture3.md), [lecture4](lecture4.md)
+lecture notes: [05a](05a-teleportation-no-cloning.md) ([pdf](05a-teleportation-no-cloning.pdf)), [05b](05b-quantum-key-distribution.md) ([pdf](05b-quantum-key-distribution.pdf))  
+examples: [BB84 simulator](examples/05/bb84.html), [teleportation](examples/05/teleportation.ipynb), [QKD](examples/05/qkd.ipynb)
 - Teleportation, no-cloning theorem
 - QKD with single photons (BB84) and with entangled pairs (E91)
 - **Math when needed:** outer product, density matrix, partial trace
 - **Simulation:** BB84 from raw bits to the final key, with and without an eavesdropper
-- **Basic project 1 given**
+- **[Basic project 1](hws-projects/basic-project-1.md) given** (example)
 
 **Week 6: First quantum algorithms**  
 *How can one query reveal a property of a whole function?*  
-lecture note: [lecture5](lecture5.md)
+lecture notes: [06a](06a-oracles-phase-kickback.md) ([pdf](06a-oracles-phase-kickback.pdf)), [06b](06b-deutsch-jozsa-bernstein-vazirani.md) ([pdf](06b-deutsch-jozsa-bernstein-vazirani.pdf))  
+examples: [kickback](examples/06/kickback.ipynb), [Deutsch-Jozsa](examples/06/deutsch-jozsa.ipynb)
 - Reversible circuits, oracles, phase kickback
 - Deutsch-Jozsa and Bernstein-Vazirani algorithms
 - **Math when needed:** eigenvalues and eigenvectors again, XOR (addition mod 2)
@@ -121,28 +133,32 @@ lecture note: [lecture5](lecture5.md)
 
 **Week 7: Quantum Fourier transform**  
 *How do we find a hidden repeating pattern?*  
-lecture notes: [lecture6a](lecture6-period-finding-factoring/lecture6a-dft.md), [lecture6b](lecture6-period-finding-factoring/lecture6b-qft.md)  
+lecture notes: [07a](07a-fourier-transform.md) ([pdf](07a-fourier-transform.pdf)), [07b](07b-quantum-fourier-transform.md) ([pdf](07b-quantum-fourier-transform.pdf))  
+examples: [Fourier simulator](examples/07/fourier.html), [Fourier transform](examples/07/fourier.ipynb), [QFT](examples/07/qft.ipynb)  
 reading (optional): [Quantum models as Fourier series](https://arxiv.org/abs/2008.08605), Schuld, Sweke and Meyer
 - From the discrete Fourier transform to the QFT circuit, period of a quantum state
-- Simon's problem (exercise, see [lecture5](lecture5.md))
+- Simon's problem (exercise, see [last year's lecture 5](last-year/lecture5.md))
 - **Math when needed:** roots of unity, periods and frequencies, orthogonal bases
 - **Simulation:** a signal and its spectrum, QFT of a periodic state
 - **AI Tool Demo:** Using AI to explain what happens when the QFT is replaced with Hadamard gates (Simon's algorithm), and what kind of period it finds
 - **Basic project 1 due**
 
-**Week 8: Midterm** (weeks 1-7)
+**Week 8: Midterm** (weeks 1-7)  
+review with solved problems: [08](08-midterm-review.md) ([pdf](08-midterm-review.pdf)), [check the answers](examples/08/check-answers.ipynb), last year's [midterm](exams/midterm.pdf)
 
 **Week 9: Phase estimation and order finding**  
 *How do we read an eigenvalue from a circuit?*  
-lecture note: [lecture7](lecture7-phase-estimation.md)
+lecture notes: [09a](09a-phase-estimation.md) ([pdf](09a-phase-estimation.pdf)), [09b](09b-order-finding.md) ([pdf](09b-order-finding.pdf))  
+examples: [phase estimation simulator](examples/09/phase-estimation.html), [phase estimation](examples/09/phase-estimation.ipynb), [order finding](examples/09/order-finding.ipynb)
 - Controlled powers of U, phase estimation, order finding
 - **Math when needed:** eigenvalues a third time, binary fractions, modular arithmetic
 - **Simulation:** the estimate gets sharper as qubits are added
-- **Basic project 2 and big project given**
+- **[Basic project 2](hws-projects/basic-project-2.md) and [big project](hws-projects/big-project.md) given** (examples)
 
 **Week 10: Shor's algorithm and what it breaks**  
 *What protects a bank login today, and how does a period break it?*  
-lecture notes: [lecture6c](lecture6-period-finding-factoring/lecture6c-factoring.md), [lecture8](lecture8.md)
+lecture notes: [10a](10a-shor-algorithm.md) ([pdf](10a-shor-algorithm.pdf)), [10b](10b-rsa-public-key-crypto.md) ([pdf](10b-rsa-public-key-crypto.pdf))  
+examples: [Shor](examples/10/shor.ipynb), [RSA and key exchange](examples/10/public-keys.ipynb)
 - Shor's algorithm from start to end
 - RSA, Diffie-Hellman and elliptic curves
 - **Math when needed:** gcd, continued fractions, modular inverse, discrete logarithm
@@ -152,8 +168,9 @@ lecture notes: [lecture6c](lecture6-period-finding-factoring/lecture6c-factoring
 
 **Week 11: Post-quantum security**  
 *When must we switch, and to what?*  
-lecture notes: [lecture8](lecture8.md), [lecture9](lecture9.md) (error correction part)  
-reading: [NIST post-quantum cryptography standards](https://csrc.nist.gov/projects/post-quantum-cryptography/post-quantum-cryptography-standardization), [How to factor 2048 bit RSA integers with less than a million noisy qubits](https://arxiv.org/abs/2505.15917)
+lecture notes: [11a](11a-noise-error-correction.md) ([pdf](11a-noise-error-correction.pdf)), [11b](11b-post-quantum-cryptography.md) ([pdf](11b-post-quantum-cryptography.pdf))  
+examples: [repetition code](examples/11/repetition-code.ipynb), [learning with errors](examples/11/lwe.ipynb)  
+reading: [NIST post-quantum cryptography standards](https://csrc.nist.gov/projects/post-quantum-cryptography/post-quantum-cryptography-standardization), [NIST timelines for the change](https://csrc.nist.gov/projects/crypto-transitions/timelines), [How to factor 2048 bit RSA integers with less than a million noisy qubits](https://arxiv.org/abs/2505.15917)
 - Why RSA still stands: noise, error correction, number of qubits needed
 - Lattices and learning with errors (LWE), ML-KEM, ML-DSA, hash-based signatures
 - QKD compared with post-quantum cryptography, migration, "harvest now, decrypt later"
@@ -163,7 +180,8 @@ reading: [NIST post-quantum cryptography standards](https://csrc.nist.gov/projec
 
 **Week 12: Grover's search and amplitude amplification**  
 *How do we make the right answer more likely?*  
-lecture note: [lecture9](lecture9.md)
+lecture notes: [12a](12a-grover-search.md) ([pdf](12a-grover-search.pdf)), [12b](12b-amplitude-amplification.md) ([pdf](12b-amplitude-amplification.pdf))  
+examples: [Grover simulator](examples/12/grover.html), [Grover](examples/12/grover.ipynb), [amplitude amplification](examples/12/amplitude-amplification.ipynb)
 - Grover's algorithm and its geometry, why √N, what it means for AES and hash functions
 - Amplitude amplification, finding a minimum by search
 - **Math when needed:** reflections and rotations in a plane, back to the vectors of week 1
@@ -172,7 +190,8 @@ lecture note: [lecture9](lecture9.md)
 
 **Week 13: Optimization and quantum AI**  
 *Where could quantum computing help AI, and where does it not?*  
-lecture note: [lecture9](lecture9.md)
+lecture notes: [13a](13a-variational-optimization.md) ([pdf](13a-variational-optimization.pdf)), [13b](13b-quantum-machine-learning.md) ([pdf](13b-quantum-machine-learning.pdf))  
+examples: [VQE and QAOA](examples/13/variational-optimization.ipynb), [quantum machine learning](examples/13/quantum-ml.ipynb)
 - Variational Quantum Eigensolver (VQE) and Quantum Approximate Optimization Algorithm (QAOA)
 - Quantum classifiers, quantum kernels, data encoding
 - Limits: barren plateaus, cost of loading data, comparison with classical models
@@ -180,9 +199,11 @@ lecture note: [lecture9](lecture9.md)
 - **Simulation:** Max-Cut with QAOA, a quantum kernel against a classical SVM
 - **AI Tool Demo:** Using AI to suggest optimization strategies and data encodings
 
-**Week 14: Project presentations**
+**Week 14: Project presentations**  
+how to prepare: [14](14-project-presentations.md) ([pdf](14-project-presentations.pdf))
 
-**Week 15: Review**
+**Week 15: Review**  
+review with solved problems: [15](15-review.md) ([pdf](15-review.pdf)), [check the answers](examples/15/check-answers.ipynb)
 - The main math ideas with one solved problem each
 - Algorithms and security side by side
 - Last year's exam questions: [midterm](exams/midterm.pdf), [final](exams/final.pdf)

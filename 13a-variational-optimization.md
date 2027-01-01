@@ -81,8 +81,8 @@ This is the **variational quantum eigensolver** (VQE), 2014.
 ## **The hydrogen molecule on two qubits**
 
 ```python
-h2 = qml.Hamiltonian([-1.05237, 0.39794, -0.39794, -0.01128, 0.18093],
-                     [qml.I(0), qml.Z(1), qml.Z(0), qml.Z(0) @ qml.Z(1), qml.X(0) @ qml.X(1)])
+pauli = [qml.I(0), qml.Z(1), qml.Z(0), qml.Z(0) @ qml.Z(1), qml.X(0) @ qml.X(1)]
+h2 = qml.Hamiltonian([-1.05237, 0.39794, -0.39794, -0.01128, 0.18093], pauli)
 ```
 
 The circuit makes $\cos\frac\theta2|01\rangle + \sin\frac\theta2|10\rangle$ with one angle:

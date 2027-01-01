@@ -1,6 +1,8 @@
 # Homework 1: From Bits to Qubits – Math, Numpy, and a First Variational Circuit
 *prepared with the help of DeepSeek AI*
 
+> **This is an example for practice (weeks 1-3).** The real assignments, their dates and their points may be different. Use the version that is given in class.
+
 **Due date:** given in classroom
 **Submission:** Upload a single Jupyter notebook (`.ipynb`) or Python script with your code, plots, and written answers.  
 **Group work:** You may work in groups of 1–3. Include all group members' names at the top.
@@ -12,7 +14,7 @@
 This assignment has two parts:
 
 - **Part A** focuses on the basic mathematics of qubits using **NumPy**. You will represent quantum states, compute inner products, work with Pauli matrices, and explore measurement probabilities.
-- **Part B** asks you to modify the PennyLane single‑qubit predictor from Lecture 2 to fit a different function, and to analyze what functions such a circuit can represent.
+- **Part B** asks you to modify the PennyLane single‑qubit predictor from [Lecture 3](../03-one-qubit-ai-model.md) to fit a different function, and to analyze what functions such a circuit can represent.
 
 You will need Python with `numpy`, `matplotlib`, `pennylane`, `torch`, and `scikit-learn` installed. The lecture notebooks provide all the necessary building blocks.
 
@@ -81,7 +83,7 @@ For each matrix, print:
 - The corresponding eigenvectors (as kets).
 - Verify that the eigenvectors are orthonormal (inner product between different eigenvectors is 0, norm 1).
 
-**Question:** What physical measurement does each Pauli matrix correspond to? (Refer to Lecture 2.)
+**Question:** What physical measurement does each Pauli matrix correspond to? (Refer to Lectures 2 and 3.)
 
 ### A.7 Applying gates
 
@@ -107,7 +109,7 @@ For the state $|\psi\rangle = \frac{1}{\sqrt{3}}|0\rangle + \sqrt{\frac{2}{3}}|1
 
 ### A.10 Plot measurement probabilities vs. rotation
 
-In Lecture 2 we saw that applying $R_y(\theta)$ to $|0\rangle$ gives $\langle Z \rangle = \cos\theta$. More generally, the probabilities of measuring $|0\rangle$ and $|1\rangle$ are $\cos^2(\theta/2)$ and $\sin^2(\theta/2)$.
+In Lecture 3 we saw that applying $R_y(\theta)$ to $|0\rangle$ gives $\langle Z \rangle = \cos\theta$. More generally, the probabilities of measuring $|0\rangle$ and $|1\rangle$ are $\cos^2(\theta/2)$ and $\sin^2(\theta/2)$.
 
 Write code to plot these two probabilities as functions of $\theta$ from $0$ to $2\pi$. Label axes and add a legend. (You can use `np.linspace` and `matplotlib`.)
 
@@ -177,7 +179,7 @@ Create a bar chart with three groups ($Z$ basis, $X$ basis, $Y$ basis). For each
 The three expectation values $(\langle X \rangle, \langle Y \rangle, \langle Z \rangle)$ define a point in $\mathbb{R}^3$. For any pure state, this point lies on the surface of the **Bloch sphere**, meaning $\langle X \rangle^2 + \langle Y \rangle^2 + \langle Z \rangle^2 = 1$ (up to numerical precision).
 
 - Create a 2D scatter plot showing the point $(\langle X \rangle, \langle Z \rangle)$. (You can also plot $(\langle X \rangle, \langle Y \rangle)$ or any pair, but $X$ and $Z$ are often the most intuitive.)
-- On the same plot, draw a unit circle (radius 1) centered at $(0,0)$ to represent the Bloch sphere’s equator.
+- On the same plot, draw a unit circle (radius 1) centered at $(0,0)$ to represent the outline of the Bloch sphere.
 - Add a point for your random state. Label the point with the values of $\langle X \rangle$ and $\langle Z \rangle$.
 
 #### 8. Repeat for multiple random trials
@@ -186,14 +188,14 @@ Run the experiment for at least **five different random seeds** (or simply loop 
 - Create a second plot showing all the $(\langle X \rangle, \langle Z \rangle)$ points from these trials, again with the unit circle.
 - Optionally, also plot $(\langle X \rangle, \langle Y \rangle)$ or $(\langle Y \rangle, \langle Z \rangle)$ in separate subplots.
 
-Observe that all points lie exactly on the unit circle (within floating‑point error). Why is that? What would happen if the state were mixed? (We haven't studied mixed states (the dots inside the unit circle) yet, but you can reason about it.)
+Observe that no point lies outside the unit circle, and that most points lie inside it. Why is that? (Hint: $\langle X \rangle^2 + \langle Z \rangle^2 = 1 - \langle Y \rangle^2$.) When does a point lie exactly on the circle? What would happen to $\langle X \rangle^2 + \langle Y \rangle^2 + \langle Z \rangle^2$ if the state were mixed? (We haven't studied mixed states yet, but you can reason about it.)
 
 #### 9. Interpretation
 Answer the following questions in a markdown cell:
 - For one of your random trials, look at the bar chart. Which basis gives the most “deterministic” outcome (one probability close to 1)? What does that tell you about the state in that basis?
 - How do the eigenvalues of the Pauli matrices relate to the possible measurement outcomes? Can you see from your plots that the expectation value is always between $-1$ and $+1$?
 - Explain why $\langle 0 | U^\dagger Z U | 0 \rangle$ gives the same result as $\langle \psi | Z | \psi \rangle$. (Hint: what is $|\psi\rangle$ in terms of $U$ and $|0\rangle$?)
-- In the scatter plot, why do all points lie on the unit circle? What would change if we applied a non‑unitary operation (like measurement) before computing the expectation values?
+- In the scatter plot, why does no point lie outside the unit circle? What would change if we applied a non‑unitary operation (like measurement) before computing the expectation values?
 
 #### Bonus challenge (optional)
 For one of your random sequences, compute the Bloch sphere angles $(\theta, \phi)$ of the final state using:
@@ -206,7 +208,7 @@ and verify that applying $U$ to $|0\rangle$ yields a state with those angles. (Y
 
 ## Part B: Modifying the PennyLane Predictor (30 points)
 
-In Lecture 2 we built a single‑qubit variational circuit to learn the function $f(x) = \sin(x)$. The circuit was:
+In Lecture 3 we built a single‑qubit variational circuit to learn the function $f(x) = \sin(x)$. The circuit was:
 
 1. Start in $|0\rangle$.
 2. Encode input $x$ via $R_y(x)$.
@@ -272,7 +274,7 @@ Make sure your notebook runs from top to bottom without errors. You can share a 
 - Use `np.vdot` or `np.dot` with conjugate for inner products, but be careful with complex numbers. `np.vdot(a,b)` computes the conjugate of `a` times `b`.
 - For matrix multiplication, use `@` or `np.matmul`.
 - When checking equalities with floating‑point numbers, always use `np.allclose`.
-- In Part B, you can start from the code provided in Lecture 2. Copy it into your notebook and modify as needed.
+- In Part B, you can start from the code provided in Lecture 3. Copy it into your notebook and modify as needed.
 - If you use AI tools (like DeepSeek or ChatGPT) for coding help, note that in your submission and ensure you understand every line you write.
 
 ---
