@@ -201,6 +201,6 @@ Ask an AI tool: *"Can a quantum computer with Grover search the internet faster 
 ## **Reading**
 
 - Brassard, Høyer, Mosca, Tapp, [Quantum amplitude amplification and estimation](https://arxiv.org/abs/quant-ph/0005055) (the first pages)
-- Dürr and Høyer, [A quantum algorithm for finding the minimum](https://arxiv.org/abs/quant-ph/9607014) (two pages!)
+- Dürr and Høyer, [A quantum algorithm for finding the minimum](https://arxiv.org/abs/quant-ph/9607014) (short)
 
 **Next week:** [Optimization with quantum circuits](13a-variational-optimization.md). Back to the AI model of week 3.

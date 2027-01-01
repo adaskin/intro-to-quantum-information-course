@@ -73,7 +73,7 @@ function draw() {
   el(svg, 'line', {x1: 0, y1: mid, x2: W, y2: mid, stroke: '#1c2430'});
   el(svg, 'line', {x1: 0, y1: mid - scale * mean, x2: W, y2: mid - scale * mean, stroke: '#555', 'stroke-dasharray': '6 5', 'stroke-width': 1.5});
   el(svg, 'text', {x: 2, y: 14, 'font-size': 14, fill: '#555'}, `${N} numbers; dashed line: the mean`);
-  const best = Math.max(0, Math.round(Math.PI / 4 / theta - .5));
+  const best = Math.max(0, Math.round(Math.PI / 4 / theta - .501));
   let text = half ? 'First mirror: the right answers changed their sign. Now mirror everything at the mean.' : `After ${steps} full step${steps === 1 ? '' : 's'}: the chance of a right answer is ${(100 * p).toFixed(1)}%.`;
   if (!half) text += steps < best ? ` Best number of steps: ${best}.` : steps === best ? ' This is the best moment to measure.' : ' Too far! The vector turned past the top.';
   if (seen !== null) text += ` You measured ${seen}: ${marked.includes(seen) ? 'a right answer' : 'a wrong answer'}. The state is used up, so start again.`;
