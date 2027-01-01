@@ -1,24 +1,37 @@
 # Introduction to quantum information and computing with an emphasis on AI  
-*Prepared/written with the help of DeepSeek AI*
+*Prepared/written with the help of DeepSeek AI and Claude*
 
 
 ### **Course Description**
-This course introduces quantum computing and information from a computer science perspective. Using mathematical rigor and algorithmic analysis, we develop quantum mechanics from first principles, establish the quantum circuit model, analyze key algorithms and protocols, and explore applications in optimization and machine learning. After mathematical formalism, computational complexity, and quantum information theory, in the final weeks of the course, the emphasis is given on the application of quantum computing to AI and optimization.
+This course introduces quantum computing and quantum information from a computer science perspective. We start from things we can observe in the physical world, such as light passing through polarizers, and build the mathematics that describes them. Linear algebra, complex numbers and number theory are introduced when a problem needs them, and the harder ideas are repeated each time they come back. From there we cover entanglement, teleportation and quantum key distribution, the basic quantum algorithms, Shor's algorithm and post-quantum security, and Grover's search. The course ends with optimization and quantum computing for AI. Every teaching week includes a simulation.
+
+The same lectures are given to undergraduate computer engineering students and to AI engineering master's students. Master's students choose an AI topic for their big project.
 
 ### **Prerequisites**
 - Data Structures & Algorithms (basics)
-- Linear Algebra (basics)
+- Linear Algebra (basics; the parts we need are reviewed in class)
 - Discrete Mathematics or equivalent
-- Python programming (assignments include implementation components)
+- Python programming (projects include implementation components)
 
-### **Learning Outcomes**
-Upon completion, students will be able to:
-1. Formalize quantum states, operations, and measurements using Dirac notation and linear algebra
-2. Understand fundamental results (no-cloning, teleportation correctness, algorithm bounds)
-3. Analyze quantum algorithms' computational complexity and advantages
-4. Design quantum circuits for specified computational tasks
-5. Compare quantum and classical approaches to optimization, machine learning, and information processing
-6. Critique research papers and claims about quantum computing capabilities
+### **Student Outcomes**
+Each outcome is classified by its level in Bloom's (revised) taxonomy. Upon completion, students will be able to:
+
+1. **Remember:** State the postulates of quantum mechanics and recognize the common gates, the Bell states and Dirac notation.
+2. **Understand:** Explain superposition, phase, measurement and entanglement using physical examples such as polarizers and electron spin.
+3. **Understand:** Explain why an unknown quantum state cannot be copied, and how this makes eavesdropping detectable in quantum key distribution.
+4. **Apply:** Use complex vectors, inner products, tensor products and eigenvalues to calculate the states and measurement probabilities of small quantum systems.
+5. **Apply:** Implement and simulate quantum circuits and protocols in Python with NumPy and PennyLane.
+6. **Apply:** Train a parameterized quantum circuit as a regression or classification model.
+7. **Analyze:** Break down how quantum algorithms (Deutsch-Jozsa, phase estimation, Shor, Grover) use phase kickback and interference, and compare their cost with classical algorithms.
+8. **Analyze:** Distinguish the cryptographic systems that quantum computers break from those they only weaken, and relate post-quantum schemes to the hard problems behind them.
+9. **Evaluate:** Judge whether a quantum approach to an optimization or machine learning problem is worthwhile, considering noise, data loading and classical alternatives.
+10. **Evaluate:** Critique research papers and public claims about what quantum computers can do.
+11. **Create:** Design a quantum circuit for a given task and verify it by simulation.
+12. **Create:** Develop and present an original project on a quantum computing topic of their choice.
+
+Additional outcome for master's students:
+
+13. **Create:** Design a quantum AI experiment and test it against a classical baseline.
 
 ### **Textbooks & Resources**
 No required textbook. But, lecture notes are mostly based on
@@ -33,143 +46,146 @@ No required textbook. But, lecture notes are mostly based on
 - [Pennylane tutorials and documentation](https://pennylane.ai/qml)
 - [Quantum Algorithm Zoo](https://quantumalgorithmzoo.org/)
 - [From Classical to Quantum Shannon Theory, Mark W. Wilde](https://arxiv.org/pdf/1106.1445)
+
 **Software & Frameworks:**
 - Qiskit,PennyLane, PyTorch, NumPy/SciPy 
 - You can also use other software packages
 
 
-
 ### **Grading Policy**
-- 40% 3-5 assignments including python implementations (you can work as groups of 1-3 people)
+- 10% Basic project 1: build a small quantum simulator and run Deutsch-Jozsa and Bernstein-Vazirani on it (given in week 5, due in week 7)
+- 10% Basic project 2: find a period with the QFT and factor a number (given in week 9, due in week 11)
+- 20% Big project on a topic you choose (given in week 9, one-page proposal in week 10, progress check in week 12, presentation in week 14)
 - 20% Midterm
 - 40% Final
 
+You can work on the projects in groups of 1-3 people. All projects include a Python implementation.
+
 
 ### **Course Schedule and Lecture Notes**
-**Week 1: Classical vs. Quantum Information**
-reading: [Thirty years of quantum computing](https://doi.org/10.1088/2058-9565/ade0e4),David P DiVincenzo, Quantum Sci. Technol. 10 (2025) 030501. 
+Each week has three 45-minute parts.
+
+*The lecture notes are being updated to follow this schedule. Until a week's notes are ready, its link opens last year's version, which may cover the topics in a different order.*
+
+**Week 1: From the physical world to vectors**  
+*Why does adding a third polarizer let light through?*  
 lecture note: [lecture1](lecture1.md)  
-- Bits vs. qubits: the need for new computational models
-- Stern-Gerlach experiment: sequential measurements as computation
-- Polarization: a complete qubit analogy
-- Quantum postulates (preview)
+reading: [Thirty years of quantum computing](https://doi.org/10.1088/2058-9565/ade0e4), David P DiVincenzo, Quantum Sci. Technol. 10 (2025) 030501.
+- Polarization and Stern-Gerlach experiments, measurement, the qubit
+- **Math when needed:** vectors, basis, length, projection, inner product
+- **Simulation:** photons passing through rotated polarizers
 - **AI Tool Demo:** Using ChatGPT to generate Stern-Gerlach analogies
 
-
-**Week 2: qubit representation, rotation gates, variational quantum circuits**
+**Week 2: Hilbert space and the Bloch sphere**  
+*What do real arrows fail to describe?*  
 lecture note: [lecture2](lecture2.md)  
-- Vector basics
-- Postulate of quantum mechanics,
-- Bloch sphere, rotation gates
-- Simulating rotation gates in python
-- Single qubit predictor for y = sin(x) with pennylane-torch
-- Multiple qubits, entanglement
-- **AI Tool Demo:** Using DeepSeek for writing code to suggest PennyLane syntax for parameterized circuits, implement the train/test split with scikit‑learn and PyTorch, debug the training loop, generate explanatory comments and exercises.
-- **Math Supplement:** Complex vector spaces, Hermitian operators
-- **Reading (optional physics for curious): [Geometric Quantum mechanics (physics-geometry)](https://arxiv.org/abs/quant-ph/9906086)**
+reading (optional physics for curious): [Geometric Quantum mechanics (physics-geometry)](https://arxiv.org/abs/quant-ph/9906086)
+- Circular polarization and interference, qubit state, phase, rotation gates, postulates of quantum mechanics
+- **Math when needed:** complex numbers, Hilbert space, change of basis, unitary matrices
+- **Simulation:** rotations on the Bloch sphere, double-slit interference
 
-**Week 3-4:  From Vectors to Entanglement – Math Foundations & Quantum Communication**
-*Bridging Linear Algebra Review with Quantum Protocols*
-lecture note: [lecture3][lecture3.md]  
-- **Math Review:** Vectors, inner products, eigenvalues, Hermitian matrices, tensor products
-- **Dirac Notation Deep Dive:** Bras, kets, and operators
-- **Composite Systems:** Building multi-qubit states
-- **Entanglement:** The "spooky" correlation explained mathematically
-- **Bell States:** Maximally entangled states
-- **Quantum Communication Protocols:**
-   - Superdense coding
-   - Quantum teleportation
-- **Quantum Key Distribution (BB84):** Real-world application
-- **AI Tool Demo:** Using Numpy and PennyLane Demos for creating and measuring Bell states and simulating BB84
+**Week 3: One qubit as an AI model**  
+*Can a single qubit learn sin(x)?*  
+lecture note: [lecture2](lecture2.md)  
+practice for weeks 1-3 (not graded): [homework 1](hws-projects/hw1.md)
+- Encoding data, trainable rotations, expectation values, regression with train/test split
+- **Math when needed:** Hermitian matrices, eigenvalues and eigenvectors, expectation, gradient
+- **Simulation:** fitting sin(x) with PennyLane and PyTorch, and why the same model fails on cos(2x)
+- **AI Tool Demo:** Using DeepSeek to suggest PennyLane syntax for parameterized circuits, debug the training loop and generate explanatory comments
 
-**Week 5-6: Multi-Qubit Systems & Entanglement**
-[lecture4](lecture4.md)
-- Why we need a more general description than state vectors  
-- **Density matrices**: definition, properties, examples  
-- **Partial trace** – how to “ignore” part of a system  
-- **Reduced density matrices** – what a subsystem looks like alone  
-- **Purity** – measuring how mixed a state is  
-- **Schmidt decomposition** – the mathematical structure of bipartite states  
-- **Quantifying entanglement** – entropy of entanglement  
-- **No‑cloning theorem** – a simple proof  
-- **Applications**: Teleportation & Superdense coding (recap with density matrices)  
-- **PennyLane demos** – computing reduced states and entanglement  
+**Week 4: Two qubits and entanglement**  
+*How do we describe two systems together, and how do we test that they are entangled?*  
+lecture note: [lecture3](lecture3.md)
+- CNOT, Bell states, superdense coding, CHSH test
+- **Math when needed:** tensor product, product states versus entangled states
+- **Simulation:** measuring Bell states, CHSH value above the classical limit
+- **AI Tool Demo:** Using NumPy and PennyLane demos for creating and measuring Bell states
 
+**Week 5: Teleportation and quantum key distribution (QKD)**  
+*How can Alice and Bob share a secret key and know if someone listened?*  
+lecture notes: [lecture3](lecture3.md), [lecture4](lecture4.md)
+- Teleportation, no-cloning theorem
+- QKD with single photons (BB84) and with entangled pairs (E91)
+- **Math when needed:** outer product, density matrix, partial trace
+- **Simulation:** BB84 from raw bits to the final key, with and without an eavesdropper
+- **Basic project 1 given**
 
-**Week 8-9: Quantum Algorithms I: Oracle Problems**
-[lecture5](lecture5.md)
-- Quantum oracle model and query complexity
-- Deutsch-Jozsa algorithm: problem, circuit, and analysis
-
-- Bernstein-Vazirani algorithm
-- Simon's problem (introduction)
-**Note:** 
-- Bernstein‑Vazirani and Simon's problems are skipped as exercises
+**Week 6: First quantum algorithms**  
+*How can one query reveal a property of a whole function?*  
+lecture note: [lecture5](lecture5.md)
+- Reversible circuits, oracles, phase kickback
+- Deutsch-Jozsa and Bernstein-Vazirani algorithms
+- **Math when needed:** eigenvalues and eigenvectors again, XOR (addition mod 2)
+- **Simulation:** amplitudes after every gate
 - **AI Tool Demo:** Using AI to generate oracle functions
 
-**Week 9: Quantum Fourier Transform-Period Finding**
-[lecture6a](lecture6-period-finding-factoring/lecture6a-dft.md)
-[lecture6b](lecture6-period-finding-factoring/lecture6b-qft.md)
-[lecture6c](lecture6-period-finding-factoring/lecture6c-factoring.md)
-- Discrete Fourier transform review
-- Quantum Fourier Transform (QFT) circuit construction
-- Period finding and the factoring problem
-- Shor's algorithm: full circuit analysis
-- Continued fractions and correctness proof
-- Impact on cryptography and RSA
-- **AI Tool Demo:** Using AI to explain periods and number theory concepts, discuss its impact on cryptography
-  - use AI to explain replacing QFT with Hadamard (Simon's algorithm). What kind of period it is finding.
+**Week 7: Quantum Fourier transform**  
+*How do we find a hidden repeating pattern?*  
+lecture notes: [lecture6a](lecture6-period-finding-factoring/lecture6a-dft.md), [lecture6b](lecture6-period-finding-factoring/lecture6b-qft.md)  
+reading (optional): [Quantum models as Fourier series](https://arxiv.org/abs/2008.08605), Schuld, Sweke and Meyer
+- From the discrete Fourier transform to the QFT circuit, period of a quantum state
+- Simon's problem (exercise, see [lecture5](lecture5.md))
+- **Math when needed:** roots of unity, periods and frequencies, orthogonal bases
+- **Simulation:** a signal and its spectrum, QFT of a periodic state
+- **AI Tool Demo:** Using AI to explain what happens when the QFT is replaced with Hadamard gates (Simon's algorithm), and what kind of period it finds
+- **Basic project 1 due**
 
----
-The remaining part is to be edited
+**Week 8: Midterm** (weeks 1-7)
 
----
+**Week 9: Phase estimation and order finding**  
+*How do we read an eigenvalue from a circuit?*  
+lecture note: [lecture7](lecture7-phase-estimation.md)
+- Controlled powers of U, phase estimation, order finding
+- **Math when needed:** eigenvalues a third time, binary fractions, modular arithmetic
+- **Simulation:** the estimate gets sharper as qubits are added
+- **Basic project 2 and big project given**
 
+**Week 10: Shor's algorithm and what it breaks**  
+*What protects a bank login today, and how does a period break it?*  
+lecture notes: [lecture6c](lecture6-period-finding-factoring/lecture6c-factoring.md), [lecture8](lecture8.md)
+- Shor's algorithm from start to end
+- RSA, Diffie-Hellman and elliptic curves
+- **Math when needed:** gcd, continued fractions, modular inverse, discrete logarithm
+- **Simulation:** factoring 15, then breaking a toy RSA key
+- **AI Tool Demo:** Using AI to explain number theory concepts and discuss the impact on cryptography
+- **Big project proposal due**
 
-**Week 9: Quantum Search & Optimization**
-- Grover's algorithm: geometric analysis
-- Optimality proof (quadratic speedup)
-- Amplitude amplification generalization
-- Applications to unstructured search and SAT
+**Week 11: Post-quantum security**  
+*When must we switch, and to what?*  
+lecture notes: [lecture8](lecture8.md), [lecture9](lecture9.md) (error correction part)  
+reading: [NIST post-quantum cryptography standards](https://csrc.nist.gov/projects/post-quantum-cryptography/post-quantum-cryptography-standardization), [How to factor 2048 bit RSA integers with less than a million noisy qubits](https://arxiv.org/abs/2505.15917)
+- Why RSA still stands: noise, error correction, number of qubits needed
+- Lattices and learning with errors (LWE), ML-KEM, ML-DSA, hash-based signatures
+- QKD compared with post-quantum cryptography, migration, "harvest now, decrypt later"
+- **Math when needed:** lattice basis, short vectors, linear systems with noise mod q
+- **Simulation:** encrypting one bit with toy LWE
+- **Basic project 2 due**
 
-#### **Unit 4: Advanced Topics (Weeks 10-12)**
-**Week 10: Quantum Error Correction**
-- Classical vs. quantum error models
-- Bit-flip and phase-flip codes
-- Shor's 9-qubit code
-- Stabilizer formalism introduction
-- Quantum threshold theorem
+**Week 12: Grover's search and amplitude amplification**  
+*How do we make the right answer more likely?*  
+lecture note: [lecture9](lecture9.md)
+- Grover's algorithm and its geometry, why √N, what it means for AES and hash functions
+- Amplitude amplification, finding a minimum by search
+- **Math when needed:** reflections and rotations in a plane, back to the vectors of week 1
+- **Simulation:** rotation toward the marked state, success against number of iterations
+- **Big project progress check**
 
-**Week 11: Variational Quantum Algorithms**
-- Parameterized quantum circuits
-- Variational Quantum Eigensolver (VQE)
-- Quantum Approximate Optimization Algorithm (QAOA)
-- Classical optimization loops
-- **AI Tool Demo:** Using AI to suggest optimization strategies
+**Week 13: Optimization and quantum AI**  
+*Where could quantum computing help AI, and where does it not?*  
+lecture note: [lecture9](lecture9.md)
+- Variational Quantum Eigensolver (VQE) and Quantum Approximate Optimization Algorithm (QAOA)
+- Quantum classifiers, quantum kernels, data encoding
+- Limits: barren plateaus, cost of loading data, comparison with classical models
+- **Math when needed:** smallest eigenvalue as minimization, kernels as inner products
+- **Simulation:** Max-Cut with QAOA, a quantum kernel against a classical SVM
+- **AI Tool Demo:** Using AI to suggest optimization strategies and data encodings
 
-**Week 12: Quantum Machine Learning Foundations**
-- Quantum data encoding strategies
-- Quantum neural networks as variational circuits
-- Quantum kernels and feature spaces
-- Barren plateaus and trainability
-- **AI Tool Demo:** Using AI to generate quantum dataset encodings
-- **Final Project Topics Distributed**
+**Week 14: Project presentations**
 
-#### **Unit 5: Frontiers & Applications (Weeks 13-15)**
-**Week 13: Quantum Complexity Theory**
-- Complexity classes: BQP, QMA, and relationships to classical classes
-- Quantum supremacy arguments
-- Oracle separations
-- The hidden subgroup problem
-
-**Week 14: Quantum Information & Entanglement Theory**
-- Entanglement measures
-- Quantum channels and CPTP maps
-- Quantum Shannon theory (overview)
-
-**Week 15: Presentations & Future Directions**
-- **Final Project Presentations**
-
+**Week 15: Review**
+- The main math ideas with one solved problem each
+- Algorithms and security side by side
+- Last year's exam questions: [midterm](exams/midterm.pdf), [final](exams/final.pdf)
 
 
 ## Academic Integrity
