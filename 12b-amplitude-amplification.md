@@ -55,8 +55,8 @@ $A^\dagger$ means: run the circuit backwards (week 2).
 ## **In PennyLane**
 
 ```python
-        mark(7)                                      # mirror 1: the good result
-        qml.adjoint(A)()                             # mirror 2: undo A, mark 0, do A again
+        mark(7)                              # mirror 1: the good result
+        qml.adjoint(A)()                     # mirror 2: A backwards, mark 0, A
         mark(0)
         A()
 ```
@@ -136,12 +136,12 @@ The number of smaller values falls by about one half each time, so the last sear
 ## **Does it work?**
 
 ```text
-N =   64: right in 100% of the runs, found after 20 checks on average (one by one: 64)
-N =  256: right in 100% of the runs, found after 40 checks on average (one by one: 256)
-N = 1024: right in 100% of the runs, found after 100 checks on average (one by one: 1024)
+N =   64: right in 100% of the runs, found after 20 checks (one by one: 64)
+N =  256: right in 100% of the runs, found after 40 checks (one by one: 256)
+N = 1024: right in 100% of the runs, found after 100 checks (one by one: 1024)
 ```
 
-When $N$ grows by 4, the number of checks grows by about **2**. This is the square root.
+The average of 60 runs. When $N$ grows by 4, the number of checks grows by about **2**. This is the square root.
 
 (We simulate the quantum state with NumPy, so our program itself is not faster.)
 

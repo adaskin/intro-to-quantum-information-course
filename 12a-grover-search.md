@@ -130,9 +130,9 @@ The overall sign of this gate does not matter (global phase).
 
 ```python
     for _ in range(steps):
-        mark(number)                                 # mirror 1: the oracle
+        mark(number)                         # mirror 1: the oracle
         for q in range(n): qml.Hadamard(q)
-        mark(0)                                      # mirror 2: between two layers of H
+        mark(0)                              # mirror 2: between H gates
         for q in range(n): qml.Hadamard(q)
 ```
 
@@ -163,7 +163,7 @@ ABCD = 1010  probability 0.473
 ABCD = 1011  probability 0.473
 ```
 
-**This is the important point:** the oracle **does not know** the answer. It only knows the rules. This is the usual question of students: "if we can build the oracle, why do we search?"
+**A good question:** "If we can build the oracle, why do we still have to search?" Because the oracle **does not know** the answer. It only knows the rules.
 
 ---
 
