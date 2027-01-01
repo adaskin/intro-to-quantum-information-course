@@ -1,5 +1,4 @@
-# Introduction to Quantum Information Processing
-*Introduction to quantum information and computing with an emphasis on AI*  
+# Introduction to quantum information and computing with an emphasis on AI  
 *Prepared/written with the help of DeepSeek AI*
 
 
