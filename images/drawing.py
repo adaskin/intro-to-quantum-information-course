@@ -30,6 +30,21 @@ def arrow_patch(ax, start, end, color="black", lw=2, **kw):
     ax.add_patch(FancyArrowPatch(start, end, arrowstyle="-|>", mutation_scale=15, shrinkA=0, shrinkB=0, color=color, lw=lw, **kw))
 
 
+def amplitude_panels(states, titles, labels=None, mark=(), ylim=1.05, width=2.7, height=2.5, ylabel="Amplitude"):
+    """One bar chart of real amplitudes per step of an algorithm. mark: positions drawn in orange."""
+    fig, axes = plt.subplots(1, len(states), figsize=(width * len(states), height), sharey=True, layout="constrained", squeeze=False)
+    for ax, state, title in zip(axes[0], states, titles):
+        x = np.arange(len(state))
+        ax.bar(x, np.real(state), color=[ORANGE if k in mark else BLUE for k in x], width=0.75)
+        ax.axhline(0, color="black", lw=0.8)
+        ax.set(ylim=(-ylim, ylim), title=title)
+        if labels is not None:
+            ax.set_xticks(x, labels, rotation=90 if len(labels[0]) > 2 and len(labels) > 4 else 0)
+        ax.spines["bottom"].set_visible(False), ax.tick_params(axis="x", length=0)
+    axes[0][0].set_ylabel(ylabel)
+    return fig
+
+
 def circuit(labels, steps, ax=None, step=1.0, end_labels=None, notes=()):
     """Draw a quantum circuit.
 
