@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase estimation simulator</title>
+<meta name="description" content="Choose a phase and a number of control qubits, and see how well phase estimation reads the phase.">
+<style>
+:root{--blue:#1f5fa8;--orange:#c2410c;--beam:#f2b705;--ink:#1c2430;--grey:#555;--pale:#fff3c9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Inter,system-ui,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light}
+header,main{padding:0 max(20px,calc((100vw - 1160px)/2))}
+header{background:var(--beam);padding-block:16px}
+h1{margin:0;font-size:32px;line-height:1.1}h2{font-size:19px;margin:8px 0 2px}p{margin:0}
+main{padding-block:12px 32px}
+svg{display:block;width:100%}#dials{height:150px}#bars{height:210px}
+button,input{font:inherit}
+button{min-height:44px;padding:6px 14px;border:1.5px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);cursor:pointer}
+button.main{background:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center}
+.row label{display:flex;align-items:center;gap:10px;flex:1 1 260px}
+input[type=range]{flex:1 1 100px;height:44px;accent-color:var(--blue)}
+output{font-weight:700;min-width:3.2em;font-variant-numeric:tabular-nums}
+#say{background:var(--pale);padding:10px 14px;border-radius:8px;margin-top:10px}
+.key{color:var(--grey);font-size:15px}.key b{color:var(--orange)}
+</style>
+</head>
+<body>
+<header><h1>Phase estimation simulator</h1><p>A gate multiplies its eigenvector by a phase. How many digits can we read?</p></header>
+<main>
+  <div class="row">
+    <label>Phase φ <input type="range" id="phi" min="0" max="0.995" step="0.005" value="0.625"><output id="phiOut"></output></label>
+    <label>Control qubits <input type="range" id="t" min="1" max="6" value="3"><output id="tOut"></output></label>
+  </div>
+  <h2>The control qubits before the inverse QFT</h2>
+  <svg id="dials" role="img" aria-label="One clock hand per control qubit"></svg>
+  <h2>The result after the inverse QFT</h2>
+  <svg id="bars" role="img" aria-label="Probability of every result"></svg>
+  <div class="row"><button id="one" class="main">Measure once</button><button id="many">Measure 100 times</button><p class="key">Blue: probability. <b>Orange dots: your measurements. Dashed line: the true phase.</b></p></div>
+  <p id="say" aria-live="polite"></p>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+let counts = [], total = 0, last = null;
+const el = (svg, name, attrs, text) => { const e = document.createElementNS('http://www.w3.org/2000/svg', name); for (const a in attrs) e.setAttribute(a, attrs[a]); if (text !== undefined) e.textContent = text; svg.append(e); };
+function probabilities(phi, t) {                          // |average of 2^t clock hands|^2 for every result k
+  const N = 2 ** t;
+  return Array.from({length: N}, (_, k) => {
+    let x = 0, y = 0;
+    for (let j = 0; j < N; j++) { const a = 2 * Math.PI * j * (phi - k / N); x += Math.cos(a); y += Math.sin(a); }
+    return (x * x + y * y) / (N * N);
+  });
+}
+function draw() {
+  const phi = +$('phi').value, t = +$('t').value, N = 2 ** t, P = probabilities(phi, t);
+  $('phiOut').textContent = phi.toFixed(3); $('tOut').textContent = t;
+  let svg = $('dials'), W = svg.clientWidth, R = Math.min(42, W / t / 2 - 6);
+  svg.setAttribute('viewBox', `0 0 ${W} 150`); svg.replaceChildren();
+  for (let q = 0; q < t; q++) {
+    const power = 2 ** (t - 1 - q), a = 2 * Math.PI * ((power * phi) % 1), x = W * (q + .5) / t, y = 62;
+    el(svg, 'circle', {cx: x, cy: y, r: R, fill: '#f7f9fc', stroke: '#9aa5b3', 'stroke-width': 1.5});
+    el(svg, 'line', {x1: x, y1: y, x2: x + R, y2: y, stroke: '#c9d0d9', 'stroke-width': 2});
+    el(svg, 'line', {x1: x, y1: y, x2: x + R * Math.cos(a), y2: y - R * Math.sin(a), stroke: '#1f5fa8', 'stroke-width': 4, 'stroke-linecap': 'round'});
+    el(svg, 'text', {x, y: 126, 'text-anchor': 'middle', 'font-size': 15, fill: '#1c2430'}, power === 1 ? 'U' : `U^${power}`);
+    el(svg, 'text', {x, y: 144, 'text-anchor': 'middle', 'font-size': 14, fill: '#555'}, Math.round(a * 180 / Math.PI) % 360 + '°');
+  }
+  svg = $('bars'); W = svg.clientWidth; const H = 210, w = W / N, top = H - 40;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.replaceChildren();
+  P.forEach((p, k) => {
+    el(svg, 'rect', {x: (k + .1) * w, y: 12 + (top - 12) * (1 - p), width: w * .8, height: (top - 12) * p, fill: '#1f5fa8'});
+    if (total && counts[k]) el(svg, 'circle', {cx: (k + .5) * w, cy: 12 + (top - 12) * (1 - counts[k] / total), r: 5, fill: '#c2410c', stroke: '#fff'});
+    if (N <= 16 ? W / N > 34 || k % 2 === 0 : k % (W < 500 ? 16 : 4) === 0) el(svg, 'text', {x: (k + .5) * w, y: H - 22, 'text-anchor': 'middle', 'font-size': 14, fill: '#555'}, N <= 16 && W / N > 34 ? k.toString(2).padStart(t, '0') : k);
+  });
+  el(svg, 'line', {x1: 0, y1: top, x2: W, y2: top, stroke: '#1c2430'});
+  const px = (phi * N + .5) * w;                          // the true phase, in units of results
+  el(svg, 'line', {x1: Math.min(px, W - 1), y1: 4, x2: Math.min(px, W - 1), y2: top, stroke: '#c2410c', 'stroke-width': 1.5, 'stroke-dasharray': '5 4'});
+  const k = P.indexOf(Math.max(...P)), exact = Number.isInteger(+(phi * N).toFixed(6));
+  let text = `Best result: ${k.toString(2).padStart(t, '0')} = ${k}/${N} = ${+(k / N).toFixed(4)}, with probability ${(100 * P[k]).toFixed(0)}%. `
+    + (exact ? 'The phase fits exactly, so the result is certain.' : 'The phase lies between two results.');
+  if (last !== null) text += ` You read ${last.toString(2).padStart(t, '0')} (${+(last / N).toFixed(4)}).`;
+  $('say').textContent = text;
+}
+function measure(n) {
+  const P = probabilities(+$('phi').value, +$('t').value);
+  for (let i = 0; i < n; i++) { let u = Math.random(), k = 0; while (k < P.length - 1 && (u -= P[k]) > 0) k++; counts[k] = (counts[k] || 0) + 1; total++; last = k; }
+  draw();
+}
+const clear = () => { counts = []; total = 0; last = null; draw(); };
+$('phi').oninput = clear; $('t').oninput = clear;
+$('one').onclick = () => measure(1); $('many').onclick = () => measure(100);
+window.addEventListener('resize', draw);
+draw();
+}
+</script>
+</body>
+</html>
