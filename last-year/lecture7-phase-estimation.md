@@ -31,7 +31,7 @@ $$
 
 This is the **standard oracle** we used in Deutsch–Jozsa, Bernstein–Vazirani, and Simon’s algorithm.
 
-![controlled-U gate](images/lec5/controlled-and-oracle-uf.png)
+![controlled-U gate](../images/lec5/controlled-and-oracle-uf.png)
 
 ---
 
@@ -39,7 +39,7 @@ This is the **standard oracle** we used in Deutsch–Jozsa, Bernstein–Vazirani
 
 A **controlled‑U** gate applies $U$ to the target qubit(s) **only if** the control qubit is $|1\rangle$:
 
-![controlled-U gate](images/lec5/controlled-and-oracle-uf.png)
+![controlled-U gate](../images/lec5/controlled-and-oracle-uf.png)
 
 - If control = $|0\rangle$: target unchanged.  
 - If control = $|1\rangle$: target undergoes $U$.
@@ -55,7 +55,7 @@ $$
 
 ---
 
-![multi bit  function](images/lec5/toffoli-uf.png)
+![multi bit  function](../images/lec5/toffoli-uf.png)
 
 ---
 
@@ -67,7 +67,7 @@ When $U$ changes phase of the target; this phase is **kicked back** to the contr
 
 #### When do we have phase-kick back?
 
-![phase kick back](images/lec5/toffoli-phase.png)
+![phase kick back](../images/lec5/toffoli-phase.png)
 
 ---
 
@@ -375,7 +375,7 @@ Each power of $U$ "shifts out" the most significant bit of $\theta$.
 
 ### Two‑Qubit Example – Controlling $U$ and $U^2$ 
 
-![two-qubit phase estimation](images/lec7/two-qubit-pe.png)
+![two-qubit phase estimation](../images/lec7/two-qubit-pe.png)
 
 We use **two control qubits** and one target qubit prepared in an eigenstate $|\psi\rangle$ of $U$.
 
@@ -941,7 +941,7 @@ Yes! **Iterative (or semi‑classical) phase estimation** uses **one** control q
 
 ### The Iterative Circuit
 
-![iterative phase estimation](images/lec7/iterative-pe.png)
+![iterative phase estimation](../images/lec7/iterative-pe.png)
 
 1. Start with the **least significant bit**.
 2. Use one control qubit, apply controlled‑$U^{2^{m-1}}$, measure.

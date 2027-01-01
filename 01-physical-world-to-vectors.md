@@ -66,13 +66,21 @@ For each one, **guess first**: how much of the light reaches the screen?
 2. A filter at 0°, then a filter at 90°
 3. The same two filters, with a third one at 45° **between** them
 
-**Live simulation:** open [sims/polarizers.html](sims/polarizers.html) in a browser. Write down your guess before you press Start.
+Write down your guesses. Then we test them in the simulator on the next slide.
+
+---
+
+## **Live simulation: polarizers**
+
+![The polarizer simulator with three filters](images/week01/sim-polarizers.png)
+
+**Open:** [examples/01/polarizers.html](examples/01/polarizers.html) (download it and open it in a browser)
 
 ---
 
 ## **What happens**
 
-![Light through one, two and three polarizing filters](images/lec1/three-experiments.png)
+![Light through one, two and three polarizing filters](images/week01/three-experiments.png)
 
 *The height of the beam shows how much light is left. These are ideal filters; real ones also lose some light.*
 
@@ -106,7 +114,7 @@ What does a **single** photon do at a filter?
 
 ## **Random one by one, regular on average**
 
-![Single photons at a filter: random one by one, regular on average](images/lec1/one-by-one.png)
+![Single photons at a filter: random one by one, regular on average](images/week01/one-by-one.png)
 
 *Simulated photons, polarized at 30° to the filter. Top: each result is random. Bottom: the fraction settles near 0.75 in every run.*
 
@@ -169,7 +177,7 @@ b \end{bmatrix}
 
 ## **Step 3: the components are cosine and sine**
 
-![A unit arrow and its projection on the filter direction](images/lec1/projection.png)
+![A unit arrow and its projection on the filter direction](images/week01/projection.png)
 
 An arrow of length 1 at angle $\theta$ has the components
 
@@ -335,55 +343,38 @@ A photon leaves a filter at 0° and meets a filter at 60°, then a filter at 90�
 
 ---
 
-## **A photon simulator**
+## **A photon simulator in Python**
 
-Our three rules fit in a few lines of Python. You can run this code in the notebook [lecture1-polarizers.ipynb](lecture1-polarizers.ipynb).
+Every photon is one arrow. The core of the program is our three rules:
 
 ```python
-import numpy as np
-rng = np.random.default_rng(0)
-
-def arrow(angle):
-    """Rule 1: a direction is an arrow of length 1."""
-    a = np.radians(angle)
-    return np.array([np.cos(a), np.sin(a)])
-
-def send_photons(filters, n=100_000):
-    """Send n unpolarized photons. Return the fraction that passes all filters."""
-    angles = np.radians(rng.uniform(0, 180, n))                # every direction
-    states = np.column_stack([np.cos(angles), np.sin(angles)]) # one arrow per row
-    for f in filters:
-        amplitude = states @ arrow(f)                          # inner product
-        passes = rng.random(len(states)) < amplitude**2        # Rule 2
-        states = np.tile(arrow(f), (passes.sum(), 1))          # Rule 3
-    return len(states) / n
+for f in filters:
+    amplitude = states @ arrow(f)                          # inner product
+    passes = rng.random(len(states)) < amplitude**2        # Rule 2
+    states = np.tile(arrow(f), (passes.sum(), 1))          # Rule 3
 ```
+
+**Full code:** [examples/01/polarizers.ipynb](examples/01/polarizers.ipynb)
 
 ---
 
 ## **Does it agree with the experiments?**
 
-```python
-print(send_photons([0]))          # one filter
-print(send_photons([0, 90]))      # two crossed filters
-print(send_photons([0, 45, 90]))  # one more in between
-```
-
 ```text
-0.49863
-0.0
-0.12388
+One filter at 0°:        0.49863
+Filters at 0°, 90°:      0.0
+Filters at 0°, 45°, 90°: 0.12388
 ```
 
 We did not write "12.5%" anywhere in the code. It came out of the three rules.
 
-**Try it:** replace the line marked `Rule 3` with `states = states[passes]`. Now a filter removes photons but does not change the ones that pass. What do you get for the three experiments? The [live simulation](sims/polarizers.html) has the same switch: "It keeps its old direction".
+**Try it:** replace the line marked `Rule 3` with `states = states[passes]`. Now a filter removes photons but does not change the ones that pass. What do you get for the three experiments? The simulator has the same switch: "It keeps its old direction".
 
 ---
 
 ## **Simulation against the model**
 
-![Simulated fraction of photons that pass, against cos squared](images/lec1/malus.png)
+![Simulated fraction of photons that pass, against cos squared](images/week01/malus.png)
 
 *Photons with a known polarization meet one filter. Each point is one simulated experiment.*
 
@@ -403,11 +394,17 @@ P = \left(\cos^2\frac{90^\circ}{N}\right)^N
 
 ## **More steps, more light**
 
-![More filters let more light through](images/lec1/many-filters.png)
+![More filters let more light through](images/week01/many-filters.png)
 
 With many small steps almost **all** the light turns from horizontal to vertical, although each filter can only absorb. Measurement is not passive: it can **steer** a state.
 
-**Try it:** choose "Ten small steps" in the [live simulation](sims/polarizers.html).
+---
+
+## **Ten small steps in the simulator**
+
+![The polarizer simulator with eleven filters](images/week01/sim-ten-steps.png)
+
+Each filter turns the light by only 9°. About 78% of the light that left the first filter reaches the screen.
 
 ---
 
@@ -424,7 +421,7 @@ The property behind this is called **spin**. In a silver atom it comes from a si
 
 ## **Magnets in a row**
 
-![Stern-Gerlach experiments in a row](images/lec1/stern-gerlach.png)
+![Stern-Gerlach experiments in a row](images/week01/stern-gerlach.png)
 
 *Z is a magnet along the vertical axis, X along the horizontal axis. The dashed beams are blocked. Percentages are for the atoms that reach the last magnet.*
 

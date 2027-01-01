@@ -60,20 +60,20 @@
 
 **Review (from lecture-1): Probabilistic machine vs quantum machine**
 
-![Double Slit Experiment](images/doubleslit-photons.png)
+![Double Slit Experiment](../images/doubleslit-photons.png)
 1/2 probability, it passes through. Then 1/3 probability it hits one of the three target(measurement)
 
 *from the book Quantum-Computing-for-Computer-Scientists*
 
 ---
 
-![Double Slit Probabilistic](images/doubleslit-probabilistic.png)
+![Double Slit Probabilistic](../images/doubleslit-probabilistic.png)
 *from the book Quantum-Computing-for-Computer-Scientists*
 
 
 ---
 
-![Double Slit Experiment](images/doubleslit-quantum.png)
+![Double Slit Experiment](../images/doubleslit-quantum.png)
 
 probability from 0 to 3, $|P(0,3)|^2?$
 probability from 0 to 3, $|P(0,5)|^2?$   
@@ -200,7 +200,7 @@ These two angles describe a point on the surface of a sphere – the **Bloch sph
 - **φ** (azimuthal angle) is a relative phase.
 
 <div style="text-align: center;">
-<img src="images/bloch.png" width="300"> 
+<img src="../images/bloch.png" width="300"> 
 </div>
 
 
@@ -311,7 +311,7 @@ plt.title('RY(θ) on |0⟩: ⟨Z⟩ = cos(θ)')
 plt.grid()
 plt.show()
 ```
-![alt text](images/image-3.png)
+![alt text](../images/image-3.png)
 The plot shows ⟨Z⟩ = cos(θ), exactly as expected from theory.
 
 ---
@@ -450,7 +450,7 @@ print(f"Trained parameters: θ_z = {model.theta_z.item():.4f}, θ_y = {model.the
 ```
 ---
 
-![predicting sin(x)](images/sinx.png)
+![predicting sin(x)](../images/sinx.png)
 
 ---
 

@@ -603,7 +603,7 @@ Success: Found period r = 4
 
 ### 4. The code also plots the probability distribution after the QFT.  
 
-![factoring output](images/factoring.png)
+![factoring output](../../images/factoring.png)
 
 ---
 

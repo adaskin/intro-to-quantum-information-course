@@ -52,19 +52,19 @@ U_ω |x⟩ = +|x⟩ for all other x
 Start with equal superposition:
 |s⟩ = (1/√N) Σ|x⟩
 ```
-![Grover initial superposition](images/grover-1.png)
+![Grover initial superposition](../images/grover-1.png)
 
 ---
 
 1. Oracle U_ω : reflects amplitude of solution (negates it)
    
-![After marking in grover](images/grover-2.png)
+![After marking in grover](../images/grover-2.png)
 
 ---
 
 1. Diffusion operator D : reflects about the mean (inversion about the mean) 
 
-![Inversion about the mean in grover](images/grover-3.png)
+![Inversion about the mean in grover](../images/grover-3.png)
 
 ---
 
@@ -144,7 +144,7 @@ Maximum when (2k+1)θ ≈ π/2 → k ≈ π/4 √N
 
 Consider marked and unmarked parts separately 
 
-![Grover initial](images/aa1.png)
+![Grover initial](../images/aa1.png)
 
 ---
 We can generalize this into two orthogonal subspaces for any state:  
@@ -175,7 +175,7 @@ $$
 Then $U_f |\psi\rangle = -\sin\theta\,|\psi_{\text{good}}\rangle + \cos\theta\,|\psi_{\text{bad}}\rangle$  
 (reflection about the bad subspace).
 
-![The state after uf](images/aa2.png)
+![The state after uf](../images/aa2.png)
 
 ---
 
@@ -190,7 +190,7 @@ $U_\psi = 2|\psi\rangle\langle\psi| - I$.
 
 The product $U_\psi U_f$ rotates the state by $2\theta$ towards $|\psi_{\text{good}}\rangle$.
 
-![UpsiUf](images/aa3.png)
+![UpsiUf](../images/aa3.png)
 
 ---
 After $k$ iterations: amplitude $\sin((2k+1)\theta)$.  
@@ -203,7 +203,7 @@ Then $k \approx \pi/4 \sqrt{N}$.
 
 **Diagram (from Kaye, Laflamme, Mosca):**
 
-![Good and bad subspaces with angle θ between |ψ⟩ and |ψ_bad⟩](images/psibad-psigood.png)
+![Good and bad subspaces with angle θ between |ψ⟩ and |ψ_bad⟩](../images/psibad-psigood.png)
 
 ---
 
@@ -656,7 +656,7 @@ Now (2025): NISQ era – noisy, ~50‑100 qubits, no error correction
 
 ## Final Message to Students
 
-![Complexity classes](images/complexity.png)
+![Complexity classes](../images/complexity.png)
 This diagram (from Kaye, Laflamme, Mosca) illustrates the known relationships between some of the most important complexity classes. At present, none of the inclusions are known to be strict.
 
 ```

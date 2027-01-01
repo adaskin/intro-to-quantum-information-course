@@ -58,7 +58,7 @@ Z = \begin{bmatrix}1 & 0\\ 0 & -1\end{bmatrix}
 
 ### Two‑qubit gate – CNOT
 
-![CNOT-circuit](images/lec5/cnot.png)
+![CNOT-circuit](../images/lec5/cnot.png)
 
 If control = \(|1\rangle\), flip target; else do nothing.
 
@@ -76,7 +76,7 @@ what happens when we have  \(|t\rangle =  |+\rangle or |-\rangle \)?
 
 The Toffoli gate has **two control qubits** and **one target qubit**. The target flips only if **both** controls are \(|1\rangle\).
 
-![toffoli gate](images/lec5/toffoli.png)
+![toffoli gate](../images/lec5/toffoli.png)
 
 ---
 
@@ -116,7 +116,7 @@ c_1 & c_2 & t & t' \\
 
 **Why it matters:** Toffoli is **universal for classical reversible computation** – any classical Boolean circuit can be built from Toffoli gates (plus ancilla bits). In particular, it can compute the AND of two bits into a target initially \(|0\rangle\):
 
-![toffoli gate-and universal](images/lec5/toffoli2.png)
+![toffoli gate-and universal](../images/lec5/toffoli2.png)
 
 ---
 
@@ -125,18 +125,18 @@ c_1 & c_2 & t & t' \\
 A classical Boolean function \(f:\{0,1\}^n\to\{0,1\}\) can be expressed as a circuit of AND, OR, NOT gates. Since Toffoli can compute AND (with a target initially \(|0\rangle\)) and CNOT can copy bits, we can construct a reversible circuit for \(f\) using Toffoli and CNOT. This circuit implements the unitary:
 
 
-![toffoli gate-uf](images/lec5/toffoli3.png)
+![toffoli gate-uf](../images/lec5/toffoli3.png)
 
 
 **Example:** \(n=2\), \(f(x)=x_1 \wedge x_2\) (AND). Using Toffoli:
 
 
-![toffoli gate-and universal](images/lec5/toffoli-x1-x2.png)
+![toffoli gate-and universal](../images/lec5/toffoli-x1-x2.png)
 
 
 **Phase oracle from Toffoli:** To get the phase oracle \(|x\rangle \to (-1)^{f(x)}|x\rangle\), we replace \(|y\rangle\) with \(|-\rangle\):
 
-![toffoli gate-and universal](images/lec5/toffoli-phase.png)
+![toffoli gate-and universal](../images/lec5/toffoli-phase.png)
 
 
 Because of phase kickback, the target \(|-\rangle\) remains \(|-\rangle\) and the controls acquire a phase \((-1)^{x_1\wedge x_2}\).
@@ -149,7 +149,7 @@ Because of phase kickback, the target \(|-\rangle\) remains \(|-\rangle\) and th
 
 The SWAP gate exchanges the states of two qubits.
 
-![toffoli gate-and universal](images/lec5/swap.png)
+![toffoli gate-and universal](../images/lec5/swap.png)
 
 
 **Truth table:**
@@ -178,7 +178,7 @@ a & b & a' & b' \\
 
 **Decomposition using three CNOTs:**
 
-![swap gate decomposition](images/lec5/swap-3cnots.png)
+![swap gate decomposition](../images/lec5/swap-3cnots.png)
 
 **Verification:**  
 1. CNOT(a→b): \(|ab\rangle \to |a, a\oplus b\rangle\)  
@@ -191,7 +191,7 @@ a & b & a' & b' \\
 
 The Fredkin gate has **one control qubit** and **two target qubits**. If control = \(|1\rangle\), the two targets are swapped; if control = \(|0\rangle\), they remain unchanged.
 
-![fredkin gate](images/lec5/fredkin.png)
+![fredkin gate](../images/lec5/fredkin.png)
 
 **Truth table:**
 
@@ -303,18 +303,18 @@ These gates are essential building blocks for quantum circuits, especially when 
 
 Any single‑qubit unitary (upto global phase) \(U=R_z(\alpha) R_y(\beta) R_z(\gamma)\)
 
-![euler decomposition](images/lec5/euler.png)
+![euler decomposition](../images/lec5/euler.png)
 
 ---
 
  **Two Qubits: Cartan Decomposotion** 
-![cartan decomposition of two qubit unitary](images/lec5/cartan.png)
+![cartan decomposition of two qubit unitary](../images/lec5/cartan.png)
 - \(A,B,C,D\) are single‑qubit gates
 
 ---
 
 **alternative decomposition (Kraus-Cirac decomposition)**
-![kraus-cirac decomposition of two qubit unitary](images/lec5/kraus-cirac.png)
+![kraus-cirac decomposition of two qubit unitary](../images/lec5/kraus-cirac.png)
 
 ---
 
@@ -462,7 +462,7 @@ Here \(x\) is \(n\) qubits (the input register), \(y\) is a single qubit (the ou
 ---
 
 **Circuit representation (as controlled operaiton or more generic way)**
-![controlled-and-oracle-uf](images/lec5/controlled-and-oracle-uf.png)
+![controlled-and-oracle-uf](../images/lec5/controlled-and-oracle-uf.png)
 
 ---
 
@@ -581,7 +581,7 @@ One query suffices. How?
 
 **Quantum circuit**
 
-![Deutsch‑Jozsa Circuit](images/lec5/deutsch-jozsa.png)
+![Deutsch‑Jozsa Circuit](../images/lec5/deutsch-jozsa.png)
 
 (Here the second qubit starts in \(|1\rangle\) and is put into \(|-\rangle\) by the first \(H\).  \(|-\rangle\) is used for phase kickback.)
 
@@ -739,7 +739,7 @@ Thus the oracle effectively applies the phase \((-1)^{s\cdot x}\) to the input r
 
 The circuit is **identical** to the Deutsch–Jozsa circuit:
 
-![deutsch-josza circuit](images/lec5/deutsch-jozsa.png)
+![deutsch-josza circuit](../images/lec5/deutsch-jozsa.png)
 
 ---
 
@@ -838,7 +838,7 @@ Note: we do **not** use the \(|-\rangle\) trick here; instead we use the **secon
 
 The circuit (repeated \(O(n)\) times):
 
-![simon circuit](images/lec5/simon.png)
+![simon circuit](../images/lec5/simon.png)
 
 After the first Hadamard we have 
 \[
