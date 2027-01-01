@@ -1,823 +1,567 @@
-# **Lecture 1: From Classical Bits to Quantum Qubits**
+# **Lecture 1: From the Physical World to Vectors**
 
- **Welcome to Quantum Computing!**
+*How a pair of sunglasses leads us to the qubit*
 
----
-
-
-## **What is Quantum Computing?**
-- A new way of processing information
-- Based on the laws of quantum mechanics
-- Not just "faster computers" but **different kind** of computation
+*Prepared/written with the help of DeepSeek AI and Claude*
 
 ---
 
+## **Today**
 
-## How quantum computing works?
+We start with an experiment that has a surprising result. Then we build the mathematics that explains it, one piece at a time. At the end, that mathematics turns out to be the mathematics of a **qubit**.
 
-```
-Classical Computing:                     Quantum Computing:
-• Uses bits (0 or 1)                     • Uses qubits (can be 0, 1, or both)
-• Deterministic operations               • Probabilistic operations  
-• Independent bits                       • Entangled qubits
-• Like reading a book                    • Like experiencing VR
-```
+1. **Part 1 – What we see:** polarizing filters, and why the obvious explanation fails
+2. **Part 2 – The model:** arrows, basis, projection, inner product
+3. **Part 3 – Test and generalize:** a photon simulator, electron spin, and the qubit
 
----
-
-
-## Why do we need Quantum Computing?
-
+You need only sine, cosine and the Pythagorean theorem today. Complex numbers and matrices come next week, when we need them.
 
 ---
 
-
-## Are there real quantum computers?
-
+# Part 1 – What we see
 
 ---
 
+## **Before we start: four questions**
 
-## Who is doing quantum computation?
+Discuss with the person next to you:
 
----
+1. What do you think a quantum computer does differently?
+2. Would it make your laptop's programs faster?
+3. Do real quantum computers exist?
+4. What could they be useful for?
 
-
-## What is this course about?
-- Quantum computing
-- Quantum information, quantum logic, gates, circuits
-- Quantum algorithms, design principals, complexities
-- Applications of quantum algorithms to data analysis, optimization, ai
-- Comparison to non-quantum (classical) algorithms
+We will come back to these during the semester.
 
 ---
 
+## **A first honest answer**
 
-## Weekly topics
-- Mathematical foundations
-- Core quantum algorithms
-- More advanced algorithms
-- Applications
-- Quantum error correction
-  
----
+- A quantum computer is **not** a faster version of your laptop. For most programs it gives no advantage.
+- For **some** problems it needs far fewer steps: factoring numbers (week 10), searching (week 12), simulating molecules.
+- Real machines exist, but they still make many errors (week 11).
+- Whether they will help AI is an **open question**. We will study the arguments on both sides (week 13).
 
-
-## Grading
-- 40% 3-5 assignments including python implementations (you can work as groups of 1-3 people)
-- 20% Midterm
-- 40% Final
+The schedule, projects and grading are in the [course page](README.md).
 
 ---
 
+## **Light and polarizing filters**
 
-### **Textbooks & Resources**
+Light is a wave that vibrates **sideways** to the direction it travels. The direction of this vibration is called its **polarization**.
 
-No required textbook. But, lecture notes are mostly based on
-- "Quantum Computation and Quantum Information" by Nielsen & Chuang (primary theoretical reference)
-- "An Introduction to Quantum Computing" by Kaye, Laflamme, Mosca (CS-focused theory)
-- "Quantum Computing for Computer Scientists" by Yanofsky & Mannucci (CS-focused and more basics)  
-- "Quantum Computing: A Gentle Introduction" by Eleanor G. Rieffel and Wolfgang H. Polak. 
+- Light from the sun or a lamp is a mix of all directions. We call it **unpolarized**.
+- A **polarizing filter** has a direction. Light that leaves the filter vibrates in that direction.
+- Polarized sunglasses are such filters. So are the layers inside an LCD screen.
 
----
-
-
-**Online available** notes-books:
-- [A Course on the Theory of Quantum Computing](https://arxiv.org/pdf/2507.11536) by John Watrous, see also his IBM-Qiskit Textbook (free online: [qiskit.org/textbook](https://quantum.cloud.ibm.com/learning/en/courses))
-- [Quantum country](https://quantum.country/) by Andy Matuschak and [Michael Nielsen](https://michaelnielsen.org/)  see also his great [introduction to neural networks](http://neuralnetworksanddeeplearning.com/)
-- [Pennylane tutorials and documentation](https://pennylane.ai/qml)
-- [Quantum Algorithm Zoo](https://quantumalgorithmzoo.org/)
+**Try it:** look at a laptop screen through polarized sunglasses and tilt your head.
 
 ---
 
+## **Three experiments**
 
- ## From Classical Bits to Quantum Qubits
+For each one, **guess first**: how much of the light reaches the screen?
 
- **What is a bit?**
-- Smallest unit of classical information
-- Can be either **0** or **1**
-- Like a light switch: ON or OFF
+1. One filter at 0°
+2. A filter at 0°, then a filter at 90°
+3. The same two filters, with a third one at 45° **between** them
 
- **Examples of Bits:**
-```
-Computer memory: 0 or 1
-Light bulb: ON or OFF
-Coin: Heads or Tails
-```
+**Live simulation:** open [sims/polarizers.html](sims/polarizers.html) in a browser. Write down your guess before you press Start.
+
 ---
 
+## **What happens**
 
- **Mathematical Representation:**
-We can represent a bit as a vector:
+![Light through one, two and three polarizing filters](images/lec1/three-experiments.png)
+
+*The height of the beam shows how much light is left. These are ideal filters; real ones also lose some light.*
+
+We **added** a filter and got **more** light. Why?
+
+---
+
+## **The obvious explanation: a filter is a sieve**
+
+Maybe every piece of light already has a fixed direction, and the filter only **sorts**: it lets some pass and stops the rest.
+
+- Experiment 1: half pass. Fine.
+- Experiment 2: everything left is "0° light", and the second filter stops all of it. Fine.
+- Experiment 3: one more sieve can only remove **more**. The sieve model still predicts 0%.
+
+We measure 12.5%. **The sieve model is wrong.** A filter does not only sort the light. It also **changes** what passes.
+
+---
+
+## **One photon at a time**
+
+Light arrives in small packets called **photons**. We can make a lamp so weak that photons arrive one by one.
+
+What does a **single** photon do at a filter?
+
+- It passes completely, or it is absorbed completely. We never see half a photon.
+- For a photon polarized at 30° to the filter, we cannot predict which of the two will happen.
+- If we repeat it many times, the **fraction** that passes is always close to the same number.
+
+---
+
+## **Random one by one, regular on average**
+
+![Single photons at a filter: random one by one, regular on average](images/lec1/one-by-one.png)
+
+*Simulated photons, polarized at 30° to the filter. Top: each result is random. Bottom: the fraction settles near 0.75 in every run.*
+
+---
+
+## **What our model must explain**
+
+| | Observation |
+| --- | --- |
+| A | Each photon gives one of **two** results: pass or absorbed |
+| B | A single result is random, but the **probability** is fixed by the angle |
+| C | The same filter twice: everything that passed once passes again |
+| D | Crossed filters (0° and 90°): nothing passes |
+| E | A filter at 45° **between** crossed filters: light passes again |
+
+**Check yourself:** which of these does the sieve model already explain? Which ones does it get wrong?
+
+---
+
+# Part 2 – Building the model
+
+---
+
+## **Step 1: a direction is an arrow**
+
+A polarization is a direction in a plane. The simplest mathematical object with a direction is an **arrow**, that is, a **vector**.
+
+We write vectors with the symbol $|\ \rangle$, called a **ket**. What is inside is only a name:
+
+- $|H\rangle$: horizontal, 0°
+- $|V\rangle$: vertical, 90°
+- $|D\rangle$: diagonal, 45°
+- $|\psi\rangle$ ("psi"): any polarization
+
+---
+
+## **Step 2: two arrows are enough to build all others**
+
+To reach any point on a map you need only two directions: so much east, so much north. In the same way:
+
 ```math
-0 = \begin{bmatrix} 1 \\ 
- 0 \end{bmatrix}, \quad
-1 = \begin{bmatrix} 0 \\ 
- 1 \end{bmatrix}
+|\psi\rangle = a\,|H\rangle + b\,|V\rangle
 ```
 
----
+- $|H\rangle$ and $|V\rangle$ form a **basis**.
+- The numbers $a$ and $b$ are the **components**. In quantum mechanics we call them **amplitudes**.
 
+Written as columns of numbers:
 
-
-### **Introducing Quantum Bits (Qubits)**
-
- **The Quantum Surprise:**
-A qubit can be **0, 1, or BOTH at the same time!**
-
- **Analogy: Spinning Coin**
-```
-Classical coin:          Heads OR Tails
-Quantum coin (spinning): Heads AND Tails simultaneously
-Only when you stop it (measure) does it become one or the other
-```
----
-
-
- **Mathematical Representation:**
-A qubit state is:
 ```math
-|\psi\rangle = \alpha|0\rangle + \beta|1\rangle
-```
-where:
-- $|0\rangle$ and $|1\rangle$ are basis states
-- $\alpha$ and $\beta$ are **complex numbers**
-- $|\alpha|^2 + |\beta|^2 = 1$ (total probability = 1)
-
----
-
-
-
-## **Understanding Probability Amplitudes**
-
- **Classical Probability:**
-If a coin has 50% chance heads, 50% tails:
-- Probability of heads = 0.5
-- Probability of tails = 0.5
-- Total = 1
-
----
-
-
- **Quantum Probability Amplitudes:**
-For a qubit: $|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$
-- **Amplitude** for $|0\rangle$ is $\alpha$ (a complex number)
-- **Probability** of measuring $|0\rangle$ is $|\alpha|^2$
-- **Probability** of measuring $|1\rangle$ is $|\beta|^2$
-- $|\alpha|^2 + |\beta|^2 = 1$
-
- **Example:**
-If $\alpha = \frac{1}{\sqrt{2}}$ and $\beta = \frac{1}{\sqrt{2}}$:
-- Probability of 0 = $\left|\frac{1}{\sqrt{2}}\right|^2 = \frac{1}{2}$
-- Probability of 1 = $\left|\frac{1}{\sqrt{2}}\right|^2 = \frac{1}{2}$
-
----
-
-
-## **Polarization - A Physical Qubit**
-
- **Polarized Sunglasses Experience:**
-- When you tilt your head while wearing polarized sunglasses...
-- Some light gets through, some doesn't
-- The sunglasses act as a **filter** for light direction
-
----
-
-
- **What is Light Polarization?**
-Light is an electromagnetic wave that vibrates in different directions:
-
- **Polarizer as a Filter:**
-```
-Unpolarized light → Polarizer → Polarized light in one direction
-```
----
-
-
- **Example: Horizontal Polarizer**
-Only lets through light vibrating horizontally(50% light pass through):
-![Single polaroid attenuates unpolarized light by 50 percent.](images/image.png)
-
----
-
-
- **Example: two orthogonal polarizer**
-No light passes through (all photons are blocked).
-![Two orthogonal polaroids block all photons.](images/image-1.png)
-
----
-
-
-**Example: inserting polarizer-B**
-some light passes through.
-![alt text](images/image-2.png)
-
----
-
-
-## **Coordinate System for Polarization**
-
- **Mathematical Representation:**
-Horizontal polarization = $|H\rangle$
-Vertical polarization = $|V\rangle$
-
-<div style="text-align: center;">
-<table>
-<td>
-<svg width="300" height="300" style="border: 1px solid #ccc; background: white;">
-  <!-- Coordinate axes -->
-  <line x1="150" y1="50" x2="150" y2="250" stroke="black" stroke-width="1"/>
-  <line x1="50" y1="150" x2="250" y2="150" stroke="black" stroke-width="1"/>
-  
-  <!-- Origin -->
-  <circle cx="150" cy="150" r="3" fill="black"/>
-  <text x="140" y="170">(0,0)</text>
-  
-  <!-- Angle markers -->
-  <line x1="150" y1="150" x2="250" y2="150" stroke="green" stroke-width="2"/>
-  <text x="170" y="180" fill="green">θ = 0° (Horizontal)</text>
-  
-  <line x1="150" y1="150" x2="150" y2="50" stroke="red" stroke-width="2"/>
-  <text x="80" y="100" fill="red">θ = 90° (Vertical)</text>
-  
-  <line x1="150" y1="150" x2="250" y2="50" stroke="blue" stroke-width="2"/>
-  <text x="170" y="70" fill="blue">θ = 45° (Diagonal)</text>
-  
-  <!-- Angle arc -->
-  <path d="M170,150 A20,20 0 0,0 162,135" fill="none" stroke="black" stroke-width="1"/>
-  <text x="180" y="145">θ</text>
-</svg>
-</td>
-<td>
-Angle θ determines polarization direction:  
-
-- θ = 0°: Horizontal polarization $|H\rangle$
-- θ = 90°: Vertical polarization $|V\rangle$
-- θ = 45°: Diagonal polarization $|D\rangle$
-</td>
-</table>
-
-</div>
-
----
-
-
-
-
-**Single Polarizer**
-
-```
-Sunlight (unpolarized) → Polarizer H → Only H polarized light
-```
----
-
-
-<div style="text-align: center;">
-<svg width="500" height="200">
-  <!-- Sun -->
-  <circle cx="50" cy="100" r="30" fill="#ffcc00"/>
-  <text x="50" y="150">Sunlight</text>
-  
-  <!-- Arrow to polarizer -->
-  <line x1="80" y1="100" x2="140" y2="100" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
-  
-  <!-- Polarizer -->
-  <rect x="140" y="50" width="40" height="100" fill="#e0e0ff" stroke="blue" stroke-width="2"/>
-  <text x="150" y="100">H</text>
-  <text x="140" y="170">Polarizer</text>
-  
-  <!-- Arrow after polarizer -->
-  <line x1="180" y1="100" x2="240" y2="100" stroke="red" stroke-width="3" marker-end="url(#arrow)"/>
-  
-  <!-- Result -->
-  <rect x="240" y="80" width="200" height="60" fill="#f0f0ff" stroke="black" stroke-width="1"/>
-  <text x="290" y="100">Only H light</text>
-  <text x="290" y="120">(50% of photons)</text>
-</svg>
-</div>
-
- **What happens to individual photons?**
-- Photon is smallest unit of light
-- Each photon either PASSES or is ABSORBED
-- Probability depends on its initial polarization
-
-For unpolarized light:
-- Probability to pass H polarizer = 50%
-- Probability to be absorbed = 50%
-
----
-
-
-
-## **Crossed Polarizers**
-
-```
-Light → Polarizer H → Polarizer V → Darkness!
+|H\rangle = \begin{bmatrix} 1 \\ 
+0 \end{bmatrix}, \quad
+|V\rangle = \begin{bmatrix} 0 \\ 
+1 \end{bmatrix}, \quad
+|\psi\rangle = \begin{bmatrix} a \\ 
+b \end{bmatrix}
 ```
 
-<div style="text-align: center;">
-<svg width="600" height="200">
-  <!-- Light source -->
-  <circle cx="50" cy="100" r="20" fill="#ffffaa"/>
-  <text x="50" y="130">Light</text>
-  
-  <!-- First polarizer -->
-  <rect x="100" y="50" width="40" height="100" fill="#e0e0ff" stroke="blue" stroke-width="2"/>
-  <text x="110" y="100">H</text>
-  
-  <!-- Arrow between -->
-  <line x1="140" y1="100" x2="230" y2="100" stroke="red" stroke-width="2" marker-end="url(#arrow)"/>
-  <text x="150" y="90">H light only</text>
-  
-  <!-- Second polarizer -->
-  <rect x="230" y="50" width="40" height="100" fill="#ffe0e0" stroke="red" stroke-width="2"/>
-  <text x="240" y="100">V</text>
-  
-  <!-- Result -->
-  <line x1="270" y1="100" x2="290" y2="100" stroke="gray" stroke-dasharray="5,5" stroke-width="1"/>
-  <text x="280" y="100">NO LIGHT!</text>
-  <text x="280" y="120">0% transmission</text>
-</svg>
-</div>
-
 ---
 
+## **Step 3: the components are cosine and sine**
 
- **Why no light?**
-1. First polarizer: Only H photons pass
-2. Second polarizer (V): Blocks all H photons
-3. Result: No light gets through
+![A unit arrow and its projection on the filter direction](images/lec1/projection.png)
 
- **Mathematically:**
-After first polarizer: $|H\rangle$
-Probability through V polarizer = $|\langle V|H\rangle|^2 = 0$
+An arrow of length 1 at angle $\theta$ has the components
 
----
-
-
-
-## **The Magic Middle Polarizer!**
-
-```
-Light → H → 45° → V → SOME LIGHT!
-```
-
-<div style="text-align: center;">
-<svg width="700" height="200">
-  <!-- Setup -->
-  <circle cx="50" cy="100" r="15" fill="#ffffaa"/>
-  <text x="50" y="120">Light</text>
-  
-  <!-- First polarizer -->
-  <rect x="100" y="50" width="30" height="100" fill="#e0e0ff" stroke="blue" stroke-width="2"/>
-  <text x="110" y="100">H</text>
-  
-  <!-- Middle polarizer -->
-  <rect x="150" y="50" width="30" height="100" fill="#e0ffe0" stroke="green" stroke-width="2"/>
-  <text x="160" y="100">45°</text>
-  
-  <!-- Last polarizer -->
-  <rect x="200" y="50" width="30" height="100" fill="#ffe0e0" stroke="red" stroke-width="2"/>
-  <text x="210" y="100">V</text>
-  
-  <!-- Result -->
-  <line x1="230" y1="100" x2="300" y2="100" stroke="red" stroke-width="3" marker-end="url(#arrow)"/>
-  <text x="265" y="90">SOME LIGHT!</text>
-  <text x="265" y="110">25% of original</text>
-</svg>
-</div>
-
- **Counterintuitive Result:**
-Adding a third polarizer at 45° **allows light through**!
-
----
-
-
- **Explanation with Qubits:**
-1. After H polarizer: $|H\rangle$
-2. 45° polarizer creates **superposition**: $|D\rangle = \frac{1}{\sqrt{2}}(|H\rangle + |V\rangle)$
-3. Now has both H and V components!
-4. Some can pass final V polarizer
-
-Probability = $\frac{1}{2} \times \frac{1}{2} = \frac{1}{4}$ of original
-
----
-
-
-## **Superposition in Polarization**
-
- **Diagonal Polarization as Superposition:**
 ```math
-|D\rangle = \frac{1}{\sqrt{2}}|H\rangle + \frac{1}{\sqrt{2}}|V\rangle
+|\psi\rangle = \cos\theta\,|H\rangle + \sin\theta\,|V\rangle = \begin{bmatrix} \cos\theta \\ 
+\sin\theta \end{bmatrix}
 ```
 
-
-
- **What does this mean?**
-- Photon is in BOTH H AND V states simultaneously
-- When measured by H polarizer: 50% chance H, 50% chance V
-- When measured by V polarizer: 50% chance H, 50% chance V
+The component along the filter is the "shadow" of the arrow on the filter's direction. This shadow is called the **projection**.
 
 ---
 
+## **Step 4: from arrows to probabilities**
 
+A horizontal filter meets a photon at angle $\theta$. What is the probability that it passes?
 
-## **Introducing Quantum Spin**
+**First try:** use the shadow, $\cos\theta$. This cannot be right:
 
- **Electrons Have "Spin"**
-- Not actually spinning like a top
-- Intrinsic property like mass or charge
-- Always has same magnitude but can point in different directions
+- it is negative for $\theta = 120^\circ$, and a probability is never negative;
+- "passes" and "absorbed" must add up to 1, but $\cos 45^\circ + \sin 45^\circ \approx 1.41$.
 
----
+**Second try:** use the **square** of the shadow.
 
-
-
- **Spin Directions:**
-- Up along z-axis: $|\uparrow_z\rangle$ or $|0\rangle$
-- Down along z-axis: $|\downarrow_z\rangle$ or $|1\rangle$
-
-<div style="text-align: center;">
-<svg width="400" height="200">
-  <!-- Up spin -->
-  <line x1="100" y1="150" x2="100" y2="50" stroke="black" stroke-width="2"/>
-  <line x1="100" y1="50" x2="90" y2="70" stroke="black" stroke-width="2"/>
-  <line x1="100" y1="50" x2="110" y2="70" stroke="black" stroke-width="2"/>
-  <circle cx="100" cy="150" r="5" fill="black"/>
-  <text x="100" y="170">z-axis</text>
-  <text x="100" y="40">↑ spin up</text>
-  
-  <!-- Down spin -->
-  <line x1="300" y1="50" x2="300" y2="150" stroke="black" stroke-width="2"/>
-  <line x1="300" y1="150" x2="290" y2="130" stroke="black" stroke-width="2"/>
-  <line x1="300" y1="150" x2="310" y2="130" stroke="black" stroke-width="2"/>
-  <circle cx="300" cy="50" r="5" fill="black"/>
-  <text x="300" y="30">z-axis</text>
-  <text x="300" y="170">↓ spin down</text>
-</svg>
-</div>
-
----
-
-
-
-## **Stern-Gerlach Experiment (1922)**
-
- **The Setup:**
-```
-Silver atoms (with one unpaired electron)
-        ↓
-Strong magnet with non-uniform field
-        ↓
-Detector screen
-```
----
-
-
-<div style="text-align: center;">
-<svg width="500" height="300">
-  <!-- Atom source -->
-  <circle cx="250" cy="50" r="20" fill="#aaddff"/>
-  <text x="250" y="80">Silver atoms</text>
-  
-  <!-- Magnet -->
-  <rect x="150" y="100" width="200" height="60" fill="#cccccc" stroke="black" stroke-width="2"/>
-  <text x="250" y="130">Magnet with</text>
-  <text x="250" y="150">non-uniform field</text>
-  
-  <!-- Paths -->
-  <path d="M250,50 Q250,80 240,120" stroke="red" stroke-width="2" fill="none"/>
-  <path d="M250,50 Q250,80 260,120" stroke="blue" stroke-width="2" fill="none"/>
-  
-  <!-- Detector screen -->
-  <line x1="100" y1="200" x2="400" y2="200" stroke="black" stroke-width="3"/>
-  
-  <!-- Spots -->
-  <circle cx="240" cy="190" r="8" fill="red"/>
-  <circle cx="280" cy="190" r="8" fill="blue"/>
-  <text x="240" y="210">Up</text>
-  <text x="280" y="210">Down</text>
-</svg>
-</div>
-
----
-
-<div style="page-break-after: always;">
-
- **Actual Result:**
-Only **TWO** discrete spots appear!
-- One spot for spin UP
-- One spot for spin DOWN
-
----
-
-
-## **What Stern-Gerlach Shows Us**
-
- **Key Discovery:**
-1. **Quantization:** Spin only takes discrete values (not continuous)
-2. **Measurement:** Apparatus "measures" spin along vertical axis
-3. **Collapse:** Measurement forces atom into UP or DOWN state
-
- **First SG Apparatus:**
-- Measures spin along z-axis
-- Splits beam into $|\uparrow_z\rangle$ and $|\downarrow_z\rangle$
-- Select one path (e.g., $|\uparrow_z\rangle$ only) for next experiment
-
----
-
-
-
-## **Sequential Stern-Gerlach Experiments**
-
- **Experiment 1: SG-z → SG-z**
-```
-Atoms → SG-z (select ↑_z) → SG-z → All ↑_z
-```
-**Result:** 100% up. Once measured up, stays up if measured same way.
-
----
-
-<div style="page-break-after: always;">
-
- **Experiment 2: SG-z → SG-x → SG-z**
-```
-Atoms → SG-z (↑_z) → SG-x → SG-z → 50% ↑_z, 50% ↓_z
-```
-**Surprise:** After SG-x, we lose information about z-spin!
-
-<div style="text-align: center;">
-<svg width="600" height="200">
-  <!-- SG-z -->
-  <rect x="50" y="50" width="60" height="100" fill="#e0e0ff" stroke="blue" stroke-width="2"/>
-  <text x="80" y="100">SG-z</text>
-  <text x="80" y="120">(select ↑)</text>
-  
-  <!-- Arrow -->
-  <line x1="110" y1="100" x2="140" y2="100" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
-  
-  <!-- SG-x -->
-  <rect x="140" y="50" width="60" height="100" fill="#ffe0e0" stroke="red" stroke-width="2"/>
-  <text x="170" y="100">SG-x</text>
-  
-  <!-- Arrow -->
-  <line x1="200" y1="100" x2="230" y2="100" stroke="black" stroke-width="2" marker-end="url(#arrow)"/>
-  
-  <!-- SG-z -->
-  <rect x="230" y="50" width="60" height="100" fill="#e0e0ff" stroke="blue" stroke-width="2"/>
-  <text x="260" y="100">SG-z</text>
-  
-  <!-- Result -->
-  <rect x="310" y="70" width="100" height="60" fill="#f0f0ff" stroke="black" stroke-width="1"/>
-  <text x="360" y="90">50% ↑</text>
-  <text x="360" y="110">50% ↓</text>
-</svg>
-</div>
-
----
-
-
-
-
-## **Understanding the SG-x Apparatus**
-
- **What is SG-x?**
-- Measures spin along x-axis
-- Splits into $|\uparrow_x\rangle$ and $|\downarrow_x\rangle$
-
- **Mathematical Relationship:**
 ```math
-|\uparrow_z\rangle = \frac{1}{\sqrt{2}}|\uparrow_x\rangle + \frac{1}{\sqrt{2}}|\downarrow_x\rangle
+P(\text{pass}) = \cos^2\theta, \qquad P(\text{absorbed}) = \sin^2\theta
 ```
+
+---
+
+## **Why squares work**
+
+The Pythagorean theorem for an arrow of length 1 says
+
 ```math
-|\downarrow_z\rangle = \frac{1}{\sqrt{2}}|\uparrow_x\rangle - \frac{1}{\sqrt{2}}|\downarrow_x\rangle
+\cos^2\theta + \sin^2\theta = 1
 ```
 
- **Interpretation:**
-$|\uparrow_z\rangle$ is a **superposition** of x-spin states!
+- For **geometry**, this says that the arrow has length 1.
+- For **physics**, it says that the photon either passes or is absorbed: the probabilities add up to 1.
+
+This is why every quantum state is an arrow of **length 1**. For $|\psi\rangle = a|H\rangle + b|V\rangle$ the rule is $a^2 + b^2 = 1$.
+
+Experiments agree with the square. For bright light the same rule was known long before quantum mechanics, as **Malus's law**: $I = I_0\cos^2\theta$.
 
 ---
 
-<div style="page-break-after: always;">
+## **Step 5: filters at any angle – the inner product**
 
-## **Analysis of SG-z → SG-x → SG-z**
+Until now the filter was horizontal. If the photon is at angle $\theta$ and the filter at angle $\varphi$, only the angle **between** them matters, so the shadow is $\cos(\theta-\varphi)$.
 
- **Step by Step:**
-1. Start with $|\uparrow_z\rangle$
-2. SG-x measurement: Forces into either $|\uparrow_x\rangle$ or $|\downarrow_x\rangle$ (50% each)
-3. Let's say we get $|\uparrow_x\rangle$
-4. Now: $|\uparrow_x\rangle = \frac{1}{\sqrt{2}}|\uparrow_z\rangle + \frac{1}{\sqrt{2}}|\downarrow_z\rangle$
-5. Final SG-z: 50% chance ↑_z, 50% chance ↓_z
+From trigonometry:
 
- **Key Insight:**
-The middle measurement **destroys** original information
-- Like the middle polarizer creates new possibilities
-
----
-
-
-## **Quantum vs Classical Measurement**
-
- **Classical Measurement:**
-<div style="text-align: center;">
-<svg width="400" height="150">
-  <!-- Light bulb -->
-  <circle cx="200" cy="80" r="30" fill="#ffff00"/>
-  <text x="200" y="80" font-size="20">ON</text>
-  
-  <!-- Observer -->
-  <circle cx="200" cy="140" r="20" fill="#ccccff"/>
-  <text x="200" y="145">👁️</text>
-  
-  <!-- Result -->
-  <rect x="250" y="60" width="150" height="60" fill="#f0f0f0" stroke="black" stroke-width="1"/>
-  <text x="300" y="80">Still ON!</text>
-  <text x="300" y="100">No change</text>
-</svg>
-</div>
-
----
-
-<div style="page-break-after: always;">
-
- **Quantum Measurement:**
-<div style="text-align: center;">
-<svg width="400" height="150">
-  <!-- Spinning coin -->
-  <circle cx="200" cy="80" r="30" fill="url(#spinning)"/>
-  <text x="200" y="80">?</text>
-  <text x="200" y="115">Spinning</text>
-  
-  <!-- Observer -->
-  <circle cx="200" cy="140" r="20" fill="#ccccff"/>
-  <text x="200" y="145">👁️</text>
-  
-  <!-- Result -->
-  <circle cx="300" cy="80" r="30" fill="silver"/>
-  <text x="300" y="80">H</text>
-  <text x="300" y="115">STOPS!</text>
-  <text x="300" y="130">(Collapses)</text>
-</svg>
-</div>
-
-
-
----
-
-## **Connection to Computation**
-
- **Stern-Gerlach as Quantum Gates:**
-- SG-z: Measures in computational basis {|0⟩, |1⟩}
-- SG-x: Measures in Hadamard basis {|+⟩, |-⟩}
-- Where: $|+\rangle = \frac{1}{\sqrt{2}}(|0\rangle + |1\rangle)$
-
- **Sequence SG-z → SG-x → SG-z is like:**
-1. Prepare |0⟩
-2. Apply Hadamard gate (creates superposition)
-3. Measure in computational basis
-
- **The Hadamard Gate:**
 ```math
-H = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 & 1 \\ 
- 1 & -1 \end{bmatrix}
+\cos(\theta-\varphi) = \cos\theta\cos\varphi + \sin\theta\sin\varphi
 ```
+
+Look at the right side. It is "first component times first component, plus second times second":
+
 ```math
-H|0\rangle = |+\rangle, \quad H|1\rangle = |-\rangle
+\begin{bmatrix} \cos\varphi \\ 
+\sin\varphi \end{bmatrix} \cdot \begin{bmatrix} \cos\theta \\ 
+\sin\theta \end{bmatrix} = \cos\varphi\cos\theta + \sin\varphi\sin\theta
+```
+
+This is the **inner product** (dot product). We do not need the angles any more, only the components.
+
+---
+
+## **The inner product in quantum notation**
+
+Let $|\phi\rangle$ have the components $c, d$ and $|\psi\rangle$ the components $a, b$, all real numbers. Then
+
+```math
+\langle\phi|\psi\rangle = c\,a + d\,b
+```
+
+| Inner product | Meaning |
+| --- | --- |
+| $\langle\phi\vert\psi\rangle = 1$ | same direction |
+| $\langle\phi\vert\psi\rangle = 0$ | perpendicular, also called **orthogonal** |
+| in between | partly similar |
+
+It measures the **overlap** of two states: how much of one lies along the other.
+
+---
+
+## **Our model in three rules**
+
+> 1. **State:** a photon's polarization is an arrow $|\psi\rangle$ of length 1.
+> 2. **Probability:** it passes a filter with direction $|\phi\rangle$ with probability $\langle\phi|\psi\rangle^2$. This is the **Born rule**.
+> 3. **After the filter:** if it passes, its state **is now** $|\phi\rangle$.
+
+Rule 3 is the part that the sieve model missed. Physicists call it the **collapse** of the state.
+
+These rules are not proved from something simpler. We accept them because they agree with every experiment.
+
+---
+
+## **Example: solving the puzzle**
+
+Filters at 0°, 45° and 90°. First the middle direction:
+
+```math
+|D\rangle = \begin{bmatrix} \cos 45^\circ \\ 
+\sin 45^\circ \end{bmatrix} = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 \\ 
+1 \end{bmatrix} = \frac{1}{\sqrt2}|H\rangle + \frac{1}{\sqrt2}|V\rangle
+```
+
+| Filter | State before | Inner product | Probability | State after |
+| --- | --- | --- | --- | --- |
+| 0° | unpolarized | – | 1/2 | $\vert H\rangle$ |
+| 45° | $\vert H\rangle$ | $\langle D\vert H\rangle = 1/\sqrt2$ | 1/2 | $\vert D\rangle$ |
+| 90° | $\vert D\rangle$ | $\langle V\vert D\rangle = 1/\sqrt2$ | 1/2 | $\vert V\rangle$ |
+
+Together: $\frac12\cdot\frac12\cdot\frac12 = \frac18 = 12.5\%$. This is what we measure.
+
+Without the middle filter: $\langle V|H\rangle = 0$, so nothing passes.
+
+---
+
+## **Why does the first filter pass exactly half?**
+
+Unpolarized light is a mix of all angles, so we need the **average** of $\cos^2\theta$.
+
+- $\cos^2\theta + \sin^2\theta = 1$ for every angle, so the two averages add up to 1.
+- Sine is only a shifted cosine, so over all angles the two averages are **equal**.
+
+Two equal numbers that add up to 1: each is $\frac12$.
+
+---
+
+## **Is 45° light "both horizontal and vertical"?**
+
+People often say that $|D\rangle$ is "horizontal and vertical at the same time". Let's be careful.
+
+- At an H filter, a $|D\rangle$ photon passes with probability 1/2. It **looks** random.
+- At a 45° filter, **every** $|D\rangle$ photon passes. Nothing is random.
+
+Compare this with a **mix**: half the photons are $|H\rangle$ and the other half $|V\rangle$.
+
+| Light | at an H filter | at a 45° filter |
+| --- | --- | --- |
+| all photons $\vert D\rangle$ | 50% | **100%** |
+| half $\vert H\rangle$, half $\vert V\rangle$ | 50% | **50%** |
+
+$|D\rangle$ is one definite state. It is a **superposition** of $|H\rangle$ and $|V\rangle$, which is different from "we don't know which one".
+
+---
+
+## **Exercise in class**
+
+A photon leaves a filter at 0° and meets a filter at 60°, then a filter at 90°.
+
+1. Write the three directions as columns.
+2. Find the probability of passing each filter.
+3. What fraction of the photons that left the first filter reaches the end?
+
+**Check yourself:** would changing the order of the last two filters change the answer?
+
+---
+
+# Part 3 – Test and generalize
+
+---
+
+## **A photon simulator**
+
+Our three rules fit in a few lines of Python. You can run this code in the notebook [lecture1-polarizers.ipynb](lecture1-polarizers.ipynb).
+
+```python
+import numpy as np
+rng = np.random.default_rng(0)
+
+def arrow(angle):
+    """Rule 1: a direction is an arrow of length 1."""
+    a = np.radians(angle)
+    return np.array([np.cos(a), np.sin(a)])
+
+def send_photons(filters, n=100_000):
+    """Send n unpolarized photons. Return the fraction that passes all filters."""
+    angles = np.radians(rng.uniform(0, 180, n))                # every direction
+    states = np.column_stack([np.cos(angles), np.sin(angles)]) # one arrow per row
+    for f in filters:
+        amplitude = states @ arrow(f)                          # inner product
+        passes = rng.random(len(states)) < amplitude**2        # Rule 2
+        states = np.tile(arrow(f), (passes.sum(), 1))          # Rule 3
+    return len(states) / n
 ```
 
 ---
 
-<div style="page-break-after: always;">
+## **Does it agree with the experiments?**
 
-<div style="text-align: center;">
-<svg width="500" height="200">
-  <!-- Quantum circuit -->
-  <rect x="50" y="30" width="500" height="100" fill="white" stroke="black" stroke-width="1"/>
-  
-  <!-- Qubit line -->
-  <line x1="70" y1="70" x2="430" y2="70" stroke="black" stroke-width="2"/>
-  
-  <!-- Gates -->
-  <rect x="100" y="50" width="40" height="40" fill="#ccccff" stroke="blue" stroke-width="2"/>
-  <text x="110" y="75">|0⟩</text>
-  
-  <rect x="200" y="50" width="40" height="40" fill="#ffcccc" stroke="red" stroke-width="2"/>
-  <text x="210" y="75">H</text>
-  
-  <!-- Measurement -->
-  <rect x="300" y="50" width="80" height="40" fill="#ccffcc" stroke="green" stroke-width="2"/>
-  <text x="305" y="75">Measure</text>
-  
-  <!-- Results -->
-  <rect x="400" y="60" width="80" height="20" fill="#f0f0f0" stroke="black" stroke-width="1"/>
-  <text x="410" y="75">0 or 1</text>
-  <text x="410" y="95">50% each</text>
-</svg>
-</div>
+```python
+print(send_photons([0]))          # one filter
+print(send_photons([0, 90]))      # two crossed filters
+print(send_photons([0, 45, 90]))  # one more in between
+```
+
+```text
+0.49863
+0.0
+0.12388
+```
+
+We did not write "12.5%" anywhere in the code. It came out of the three rules.
+
+**Try it:** replace the line marked `Rule 3` with `states = states[passes]`. Now a filter removes photons but does not change the ones that pass. What do you get for the three experiments? The [live simulation](sims/polarizers.html) has the same switch: "It keeps its old direction".
 
 ---
 
+## **Simulation against the model**
 
+![Simulated fraction of photons that pass, against cos squared](images/lec1/malus.png)
 
-## **Summary - Key Quantum Concepts**
-
- **1. Superposition:**
-- Quantum systems can be in multiple states at once
-- $|\psi\rangle = \alpha|0\rangle + \beta|1\rangle$
-
- **2. Measurement Collapse:**
-- Measurement forces system into definite state
-- Probability given by $|\alpha|^2$ and $|\beta|^2$
+*Photons with a known polarization meet one filter. Each point is one simulated experiment.*
 
 ---
 
-<div style="page-break-after: always;">
+## **How much light can we turn by 90°?**
 
- **3. Basis Change:**
-- Same state looks different in different bases
-- $|0\rangle = \frac{1}{\sqrt{2}}(|+\rangle + |-\rangle)$
+With one step (0° to 90°) nothing passes. With two steps (through 45°), 1/4 of the light that left the first filter passes. What about more steps?
 
- **4. Quantum Information:**
-- More powerful than classical information
-- Enables new algorithms (we'll learn these next!)
+With $N$ equal steps, each step turns the light by $90^\circ/N$:
 
----
-
-<div style="page-break-after: always;">
-
-<div style="text-align: center;">
-<svg width="600" height="200">
-  <!-- Classical vs Quantum -->
-  <rect x="50" y="50" width="250" height="130" fill="#f0f0ff" stroke="blue" stroke-width="2"/>
-  <text x="150" y="80">Classical Bit</text>
-  <circle cx="100" cy="120" r="20" fill="silver"/>
-  <text x="100" y="120">0</text>
-  <circle cx="200" cy="120" r="20" fill="silver"/>
-  <text x="200" y="120">1</text>
-  <text x="130" y="160">Either 0 OR 1</text>
-  
-  <rect x="320" y="50" width="400" height="130" fill="#fff0f0" stroke="red" stroke-width="2"/>
-  <text x="350" y="80">Quantum Bit</text>
-  <circle cx="400" cy="120" r="40" fill="url(#spinning)"/>
-  <text x="350" y="120">?</text>
-  <text x="350" y="150">0 AND 1 simultaneously</text>
-</svg>
-</div>
-
-
+```math
+P = \left(\cos^2\frac{90^\circ}{N}\right)^N
+```
 
 ---
 
-## **Exercises**
+## **More steps, more light**
 
- **Problem 1: Polarizer Math**
-Light passes through polarizers at 0°, 30°, and 90°. What fraction emerges?
-Hint: Use Malus's Law: $I = I_0 \cos^2(\theta)$
+![More filters let more light through](images/lec1/many-filters.png)
 
- **Problem 2: Quantum State**
-A qubit is in state: $|\psi\rangle = \frac{3}{5}|0\rangle + \frac{4i}{5}|1\rangle$
-a) Verify this is a valid quantum state
-b) What is probability of measuring |0⟩?
-c) What is probability of measuring |1⟩?
+With many small steps almost **all** the light turns from horizontal to vertical, although each filter can only absorb. Measurement is not passive: it can **steer** a state.
 
- **Problem 3: Stern-Gerlach**
-If we start with $|\uparrow_z\rangle$ and measure:
-SG-z → SG-x → SG-y → SG-z
-What is the probability of getting ↑_z at the end?
+**Try it:** choose "Ten small steps" in the [live simulation](sims/polarizers.html).
 
 ---
 
+## **The same rules for a different object: electron spin**
 
+In 1922, Stern and Gerlach sent silver atoms through an uneven magnetic field.
 
-## **Next Lecture Preview**
+- **Expected:** the tiny magnets in the atoms point in all directions, so the atoms should make a continuous smear on the screen.
+- **Seen:** only **two** spots, up and down.
 
- **Coming Up:**
-1. **Dirac Notation:** The language of quantum mechanics
-2. **Quantum Gates:** How to manipulate qubits
-3. **Entanglement:** The "spooky" quantum correlation
-4. **Quantum Circuits:** Building quantum algorithms
-
- **Reading:**
-- Textbook Chapter 1: Introduction to Quantum Computing
-- Qiskit Documentation: Basic quantum concepts
+The property behind this is called **spin**. In a silver atom it comes from a single electron. As with the filter, there are exactly **two** results.
 
 ---
 
+## **Magnets in a row**
 
-**Key Takeaway:** Quantum mechanics gives us new computational resources 
-- superposition and entanglement 
-- that don't exist in classical computing. 
+![Stern-Gerlach experiments in a row](images/lec1/stern-gerlach.png)
 
-Understanding these through simple examples (polarization, Stern-Gerlach) is the first step toward quantum algorithms!
+*Z is a magnet along the vertical axis, X along the horizontal axis. The dashed beams are blocked. Percentages are for the atoms that reach the last magnet.*
 
-<style>
-#spinning {
-  background: conic-gradient(from 0deg, silver, gray, silver, gray, silver);
-}
-</style>
+---
 
-<defs>
-  <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth">
-    <path d="M0,0 L0,6 L9,3 z" fill="black"/>
-  </marker>
-</defs>
+## **What the magnets tell us**
+
+- **Z then Z:** the same question twice gives the same answer.
+- **Z then X:** the answer is random, 50/50.
+- **Z, X, then Z:** the X measurement made us **lose** the first answer.
+
+Where have we seen this? X plays the role of the 45° filter.
+
+---
+
+## **Same model, one small difference**
+
+```math
+|\uparrow_x\rangle = \frac{1}{\sqrt2}|\uparrow_z\rangle + \frac{1}{\sqrt2}|\downarrow_z\rangle
+```
+
+| | Photon polarization | Electron spin |
+| --- | --- | --- |
+| Two results | pass / absorbed | up / down |
+| Basis | $\vert H\rangle, \vert V\rangle$ | $\vert\uparrow_z\rangle, \vert\downarrow_z\rangle$ |
+| Opposite answers are | 90° apart in space | 180° apart in space |
+| Probability when the device is turned by $\theta$ | $\cos^2\theta$ | $\cos^2(\theta/2)$ |
+
+"Up" and "down" point in opposite directions in space, but they are **perpendicular** arrows in our model. So the arrow lives in a space of **states**, not in the room around us. This is why the angle is halved, and we will meet $\theta/2$ again on the Bloch sphere next week.
+
+---
+
+## **The qubit**
+
+Photons and electrons are very different, but the mathematics is the same. So we give it one name and forget the details:
+
+> A **qubit** is any system whose states are arrows built from two basis states that we can always tell apart. We call them $|0\rangle$ and $|1\rangle$.
+
+```math
+|\psi\rangle = \alpha|0\rangle + \beta|1\rangle = \begin{bmatrix} \alpha \\ 
+\beta \end{bmatrix}, \qquad |\alpha|^2 + |\beta|^2 = 1
+```
+
+Measuring it gives **0** with probability $|\alpha|^2$ and **1** with probability $|\beta|^2$. After the measurement the state is $|0\rangle$ or $|1\rangle$.
+
+Today $\alpha$ and $\beta$ are real numbers. Next week we will see why that is not enough, and why we write $|\alpha|^2$ and not only $\alpha^2$.
+
+---
+
+## **Bit and qubit**
+
+| | Bit | Qubit |
+| --- | --- | --- |
+| State | 0 or 1 | an arrow $\alpha\vert 0\rangle + \beta\vert 1\rangle$ |
+| Reading it | gives the value, changes nothing | gives 0 or 1, and **changes** the state |
+| Reading it gives | 1 bit | 1 bit |
+| Questions we can ask | one: "0 or 1?" | many: one for each direction |
+
+A qubit has infinitely many possible states, but one measurement gives only **one bit**. Good quantum algorithms arrange the arrows so that this one bit is the one we want.
+
+---
+
+## **Link to AI**
+
+You may have seen these ideas already:
+
+- In machine learning, the **cosine similarity** of two vectors is their inner product divided by their lengths. Quantum states have length 1, so $\langle\phi|\psi\rangle$ **is** the cosine similarity.
+- A classifier that gives "class 1 with probability 0.8" behaves like a qubit that is measured.
+
+In week 3 we use this: we put a number $x$ into the angle of a qubit, turn the qubit by angles that we **train**, and read the prediction from the measurement.
+
+---
+
+## **A question for next week**
+
+There is light, called **circularly polarized**, that passes a filter with probability 1/2 at **every** angle. Yet it is not a random mix: with the right device, its result can be predicted with certainty. Some 3D cinema glasses use it.
+
+Can an arrow on paper describe it?
+
+- Every arrow at angle $\theta$ passes a filter at the **same** angle $\theta$ with probability 1.
+- Circular light never does, at any angle.
+
+So **no** real arrow works. Our model needs more room, and this is where **complex numbers** come in.
+
+---
+
+## **Summary**
+
+| What we saw | What we needed | Name |
+| --- | --- | --- |
+| Light has a direction | arrow of length 1 | state $\vert\psi\rangle$ |
+| Every direction is part H, part V | two perpendicular arrows | basis |
+| Probability depends on the angle | square of the shadow | projection, Born rule |
+| The filter can be at any angle | multiply and add components | inner product $\langle\phi\vert\psi\rangle$ |
+| Passing changes the photon | replace the arrow | collapse |
+| Spin behaves the same way | forget the physical details | qubit |
+
+---
+
+## **Exercises: by hand**
+
+1. Light passes through filters at 0°, 30° and 90°. What fraction of the original unpolarized light gets through?
+2. A qubit is in the state $|\psi\rangle = \frac35|0\rangle + \frac45|1\rangle$. Check that it is a valid state. Find the probabilities of 0 and 1.
+3. The components of three vectors are (1/2, 1/2), (0.6, -0.8) and (1, 1). Which ones are valid states? Divide the others by their length to make them valid.
+4. Let $|A\rangle = \frac{1}{\sqrt2}(|H\rangle - |V\rangle)$. Show that $|A\rangle$ and $|D\rangle$ are orthogonal. Then write $|H\rangle$ using only $|D\rangle$ and $|A\rangle$.
+5. An atom leaves a Z magnet as $|\uparrow_z\rangle$ and enters a magnet turned by 60°. What is the probability of "up"?
+
+---
+
+## **Exercises: with code, and to think about**
+
+**With code**
+
+6. Use `send_photons([0, t, 90])` for $t$ from 0 to 90 and plot the result. Which angle lets the most light through? Can you show it with the formula?
+7. Replace Rule 3 with `states = states[passes]`, so that filters no longer change the photons. Run the three experiments and also `send_photons([0, 0])`. Which observations from the table in Part 1 are now wrong?
+8. Simulate the table "all $|D\rangle$" against "half $|H\rangle$, half $|V\rangle$" at a 45° filter.
+
+**Think about it**
+
+9. Alice sends you one photon, either $|H\rangle$ or $|D\rangle$. You may use one filter at any angle. Can you always tell which one she sent? (We will need this in week 5.)
+10. Exercise from last year: SG-z → SG-x → SG-y → SG-z. What can you say with today's model, and what is missing?
+
+---
+
+## **AI Tool Demo**
+
+Ask an AI tool: *"Explain the three polarizer experiment to a friend who does not know physics."* Then check the answer with what you learned today:
+
+- Does it say that the middle filter **changes** the photons, or only that it "lets some light through"?
+- Does it give 1/8 or 1/4? Of **which** light?
+- Does it say that a photon is "both horizontal and vertical"? How would you correct it?
+
+---
+
+## **Reading**
+
+- [Thirty years of quantum computing](https://doi.org/10.1088/2058-9565/ade0e4), David P DiVincenzo, Quantum Sci. Technol. 10 (2025) 030501
+- Rieffel and Polak, *Quantum Computing: A Gentle Introduction*, the chapter on single-qubit systems, which also starts from photon polarization
+
+**Next lecture:** complex numbers, Hilbert space and the Bloch sphere.
