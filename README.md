@@ -16,22 +16,17 @@ The same lectures are given to undergraduate computer engineering students and t
 ### **Student Outcomes**
 Each outcome is classified by its level in Bloom's (revised) taxonomy. Upon completion, students will be able to:
 
-1. **Remember:** State the postulates of quantum mechanics and recognize the common gates, the Bell states and Dirac notation.
-2. **Understand:** Explain superposition, phase, measurement and entanglement using physical examples such as polarizers and electron spin.
-3. **Understand:** Explain why an unknown quantum state cannot be copied, and how this makes eavesdropping detectable in quantum key distribution.
-4. **Apply:** Use complex vectors, inner products, tensor products and eigenvalues to calculate the states and measurement probabilities of small quantum systems.
-5. **Apply:** Implement and simulate quantum circuits and protocols in Python with NumPy and PennyLane.
-6. **Apply:** Train a parameterized quantum circuit as a regression or classification model.
-7. **Analyze:** Break down how quantum algorithms (Deutsch-Jozsa, phase estimation, Shor, Grover) use phase kickback and interference, and compare their cost with classical algorithms.
-8. **Analyze:** Distinguish the cryptographic systems that quantum computers break from those they only weaken, and relate post-quantum schemes to the hard problems behind them.
-9. **Evaluate:** Judge whether a quantum approach to an optimization or machine learning problem is worthwhile, considering noise, data loading and classical alternatives.
-10. **Evaluate:** Critique research papers and public claims about what quantum computers can do.
-11. **Create:** Design a quantum circuit for a given task and verify it by simulation.
-12. **Create:** Develop and present an original project on a quantum computing topic of their choice.
+1. **Remember and understand (foundations):** Describe small quantum systems with Dirac notation, common gates and Bell states, and explain superposition, phase, measurement and entanglement using physical systems such as polarizers and electron spin.
+2. **Understand (communication):** Explain basic quantum communication and key distribution protocols, such as teleportation, BB84 and E91.
+3. **Apply (calculation and implementation):** Use linear algebra to calculate the states and measurement probabilities of small quantum systems, and implement quantum circuits, protocols and trainable quantum models in a simulation framework.
+4. **Analyze (algorithms):** Examine how core quantum algorithms, such as Deutsch-Jozsa, phase estimation, Shor and Grover, use interference and phase kickback, and compare their cost with classical algorithms.
+5. **Analyze (security):** Distinguish the cryptographic systems that quantum computers break from those they only weaken, and relate post-quantum alternatives to the hard problems behind them.
+6. **Evaluate (usefulness and claims):** Judge whether a quantum method is worthwhile for a given problem, such as optimization or machine learning, considering noise, data loading and classical alternatives, and critique research papers and public claims.
+7. **Create (project):** Design, simulate and present an original quantum circuit, protocol or investigation.
 
 Additional outcome for master's students:
 
-13. **Create:** Design a quantum AI experiment and test it against a classical baseline.
+- **Create (experiment):** Design a controlled experiment that compares a quantum AI model with a classical baseline, and defend its results and limits.
 
 ### **Textbooks & Resources**
 No required textbook. But, lecture notes are mostly based on
