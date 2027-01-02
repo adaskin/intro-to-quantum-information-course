@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polarizer simulator</title>
+<meta name="description" content="Photons meet polarizing filters one by one. Turn, add and remove filters, and compare the simulation with the model.">
+<style>
+:root{--blue:#1f5fa8;--orange:#c2410c;--beam:#f2b705;--ink:#1c2430;--grey:#555;--pale:#fff3c9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Inter,system-ui,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light}
+header,main>*{padding:0 max(20px,calc((100vw - 1160px)/2))}
+header{background:var(--beam);padding-block:18px}
+h1{margin:0;font-size:32px;line-height:1.1}
+h2{font-size:20px;margin:0 0 4px}
+p{margin:0;max-width:70ch}
+header p{margin-top:4px;max-width:none}
+button,select,input{font:inherit}
+button{min-height:44px;padding:8px 16px;border:1.5px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);cursor:pointer}
+button[aria-pressed=true],button.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.presets{padding-block:18px 6px}
+#stage{display:block;width:100%;height:270px;padding:0;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#stage g[role=slider]{cursor:grab}
+.result{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 28px;align-items:center;background:var(--pale);padding-block:16px}
+#percent{font-size:56px;line-height:1;font-weight:700;min-width:3.4em;font-variant-numeric:tabular-nums}
+#model{color:var(--orange);font-weight:600}
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px 48px;padding-block:22px 36px}
+.tools p{font-size:15px;color:var(--grey)}
+input[type=range]{flex:1 1 180px;height:44px;accent-color:var(--blue)}
+output{font-weight:700;min-width:3em;font-variant-numeric:tabular-nums}
+label.pick{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
+label.pick input{width:20px;height:20px;margin:3px 0 0;flex:none;accent-color:var(--blue)}
+@media(max-width:600px){#percent{font-size:42px}.result{grid-template-columns:minmax(0,1fr)}h1{font-size:28px}#stage{height:250px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Polarizer simulator</h1>
+  <p>Choose an experiment and guess how much light reaches the screen. Then send the photons.</p>
+</header>
+<main>
+  <div class="row presets" id="presets" role="group" aria-label="Experiments"></div>
+  <svg id="stage" role="group" aria-label="A lamp, polarizing filters and a screen"></svg>
+  <section class="result" aria-label="Result">
+    <div id="percent">?</div>
+    <div><p id="count"></p><p id="model"></p></div>
+  </section>
+  <section class="tools">
+    <div>
+      <h2>Photons</h2>
+      <div class="row">
+        <button id="run" class="main">Start</button>
+        <button id="one">Send one</button>
+        <button id="many">Send 10,000 at once</button>
+        <button id="clear">Clear</button>
+      </div>
+    </div>
+    <div>
+      <h2 id="filterName">Filter 1</h2>
+      <div class="row">
+        <input type="range" id="angle" min="0" max="180" step="1" aria-labelledby="filterName">
+        <output id="angleText" for="angle"></output>
+      </div>
+      <div class="row">
+        <button id="add">Add a filter</button>
+        <button id="remove">Remove this one</button>
+      </div>
+      <p>Click a filter to select it. Drag it, or use the arrow keys, to turn it.</p>
+    </div>
+    <div role="radiogroup" aria-labelledby="ruleName">
+      <h2 id="ruleName">What happens to a photon that passes?</h2>
+      <label class="pick"><input type="radio" name="rule" value="change" checked><span>It now points along the filter. This is the quantum model.</span></label>
+      <label class="pick"><input type="radio" name="rule" value="keep"><span>It keeps its old direction. Here a filter only removes light.</span></label>
+    </div>
+  </section>
+</main>
+<script>
+{
+// ---------- The physics ----------
+const rad = deg => deg * Math.PI / 180;
+const passProbability = (photon, filter) => Math.cos(rad(photon - filter)) ** 2;
+let filters = [0], keepDirection = false;
+
+// One photon from the lamp to the screen. Returns how many filters it passed.
+function sendPhoton() {
+  let direction = Math.random() * 180;                       // unpolarized lamp
+  for (let i = 0; i < filters.length; i++) {
+    if (Math.random() >= passProbability(direction, filters[i])) return i;   // absorbed
+    if (!keepDirection) direction = filters[i];              // the filter changes the photon
+  }
+  return filters.length;
+}
+
+// What the model predicts for the light left after all filters
+function predict() {
+  if (!keepDirection) return filters.slice(1).reduce((p, f, i) => p * passProbability(filters[i], f), 0.5);
+  let sum = 0;
+  for (let d = 0; d < 180; d++) sum += filters.reduce((p, f) => p * passProbability(d, f), 1);
+  return sum / 180;
+}
+
+// ---------- The page ----------
+const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+const MAX = 11, FLIGHT = 4.5, RATE = 9;                      // seconds to cross, photons per second
+const presets = [['One filter', [0]], ['Two crossed filters', [0, 90]], ['One more in between', [0, 45, 90]],
+                 ['Ten small steps', Array.from({length: 11}, (_, i) => 9 * i)]];
+let selected = 0, sent = 0, passed = [0], flying = [], running = false, last = 0, wait = 0, W = 0, H = 0;
+
+const el = (name, attrs, parent) => {
+  const e = document.createElementNS(NS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  parent?.append(e);
+  return e;
+};
+const x0 = () => 46, x1 = () => W - 30;
+const filterX = i => x0() + (x1() - x0()) * (i + 1) / (filters.length + 1);
+const radius = () => Math.min(52, H * 0.2, (x1() - x0()) / (filters.length + 1) * 0.4);
+const midY = () => H * 0.46;
+const percent = p => p > 0 && p < 0.1 ? (100 * p).toFixed(1) + '%' : (100 * p).toFixed(p === 0 || p === 1 ? 0 : 1) + '%';
+
+let beams, photonLayer, labels;
+function draw() {
+  const svg = $('stage'), focus = document.activeElement?.dataset?.i;
+  W = svg.clientWidth; H = svg.clientHeight;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.replaceChildren();
+  const y = midY(), r = radius(), roomy = r > 17;
+  beams = el('g', {fill: '#f2b705', opacity: .55}, svg);
+  photonLayer = el('g', {stroke: '#c2410c', 'stroke-width': 3, 'stroke-linecap': 'round'}, svg);
+  el('path', {d: `M4 ${y - 20}h22l14 -12v64l-14 -12h-22z`, fill: '#555'}, svg);
+  el('rect', {x: x1(), y: y - 62, width: 9, height: 124, fill: '#555'}, svg);
+  const text = (x, ty, s, more) => { const t = el('text', {x, y: ty, 'text-anchor': 'middle', fill: '#555', 'font-size': 15, ...more}, svg); t.textContent = s; return t; };
+  text(4, y - 46, 'lamp', {'text-anchor': 'start'});
+  text(W - 4, y - 74, 'screen', {'text-anchor': 'end'});
+  labels = [];
+  filters.forEach((f, i) => {
+    const x = filterX(i), on = i === selected;
+    const g = el('g', {role: 'slider', tabindex: 0, 'data-i': i, 'aria-label': `Filter ${i + 1}`, 'aria-valuemin': 0, 'aria-valuemax': 180, 'aria-valuenow': f, 'aria-valuetext': `${f} degrees`}, svg);
+    el('circle', {cx: x, cy: y, r, fill: '#fff', 'fill-opacity': .82, stroke: on ? '#c2410c' : '#555', 'stroke-width': on ? 3.5 : 2}, g);
+    const lines = el('g', {stroke: '#1f5fa8', 'stroke-width': roomy ? 2 : 1.3, transform: `rotate(${-f} ${x} ${y})`}, g);
+    const n = roomy ? 7 : 3;
+    for (let k = 0; k < n; k++) {
+      const s = -0.8 + 1.6 * k / (n - 1), half = Math.sqrt(1 - s * s) * r * 0.92;
+      el('line', {x1: x - half, x2: x + half, y1: y + s * r, y2: y + s * r}, lines);
+    }
+    if (roomy || on) text(x, y + r + 22, f + '°', {fill: '#1c2430', 'font-weight': on ? 700 : 400});
+    labels.push(roomy ? text(x, y + r + 46, '', {'font-size': 14}) : null);
+  });
+  if (focus !== undefined) svg.querySelector(`[data-i="${focus}"]`)?.focus();
+  $('filterName').textContent = `Filter ${selected + 1} of ${filters.length}`;
+  $('angle').value = filters[selected];
+  $('angleText').textContent = filters[selected] + '°';
+  $('add').disabled = filters.length >= MAX;
+  $('remove').disabled = filters.length <= 1;
+  for (const b of $('presets').children) b.setAttribute('aria-pressed', String(b.dataset.f === String(filters)));
+  showResult(); drawPhotons();
+}
+
+function showResult() {
+  const end = passed[filters.length - 1];
+  $('percent').textContent = sent ? percent(end / sent) : '?';
+  $('count').textContent = sent ? `${end.toLocaleString('en')} of ${sent.toLocaleString('en')} photons reached the screen.` : 'How much of the light will reach the screen? Guess first.';
+  $('model').textContent = sent ? `Calculated from the rule: ${percent(Math.round(predict() * 1e6) / 1e6)}` : '';
+  const left = [1, ...passed.map(p => sent ? p / sent : 0)], xs = [40, ...filters.map((_, i) => filterX(i)), x1()];
+  beams.replaceChildren();
+  left.forEach((share, i) => { if (sent && share) el('rect', {x: xs[i], y: midY() - 32 * share, width: xs[i + 1] - xs[i], height: 64 * share}, beams); });
+  labels.forEach((t, i) => { if (t) t.textContent = sent ? `${percent(left[i + 1])} left` : ''; });
+}
+
+function count(n) { sent++; for (let i = 0; i < n; i++) passed[i]++; }
+function clearCounts(photonsToo = true) {
+  sent = 0; passed = filters.map(() => 0);
+  if (photonsToo) flying = []; else for (const p of flying) p.old = true;
+}
+function setRunning(on) { running = on; wait = 0; $('run').textContent = on ? 'Pause' : 'Start'; wake(); }
+function launch() { flying.push({t: 0, direction: Math.random() * 180, next: 0, gone: false, dy: (Math.random() - .5) * 44}); }
+
+function drawPhotons() {
+  photonLayer.replaceChildren();
+  for (const p of flying) {
+    if (p.gone) continue;
+    const x = 40 + (x1() - 40) * p.t / FLIGHT, y = midY() + p.dy, c = Math.cos(rad(p.direction)) * 10, s = Math.sin(rad(p.direction)) * 10;
+    el('line', {x1: x - c, y1: y + s, x2: x + c, y2: y - s}, photonLayer);
+  }
+}
+function step(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (running) for (wait += dt * RATE; wait >= 1; wait--) launch();
+  let news = false;
+  for (const p of flying) {
+    p.t += dt;
+    const x = 40 + (x1() - 40) * p.t / FLIGHT;
+    while (!p.gone && p.next < filters.length && x >= filterX(p.next)) {
+      if (Math.random() < passProbability(p.direction, filters[p.next])) { if (!keepDirection) p.direction = filters[p.next]; p.next++; }
+      else p.gone = true;
+    }
+    // Absorbed photons are counted only when they would have arrived, so that the fraction is fair from the start.
+    if (p.t >= FLIGHT && !p.old) { count(p.next); news = true; }
+  }
+  flying = flying.filter(p => p.t < FLIGHT);
+  drawPhotons();
+  if (news) showResult();
+  if (running || flying.length) requestAnimationFrame(step); else awake = false;
+}
+let awake = false;
+function wake() { if (!awake) { awake = true; last = performance.now(); requestAnimationFrame(step); } }
+
+function setFilters(list, select = 0) { filters = list; selected = select; clearCounts(); draw(); }
+function turn(i, angle) {
+  selected = i;
+  angle = Math.round(angle);
+  if (angle !== filters[i]) { filters[i] = angle; clearCounts(false); }
+  draw();
+}
+
+$('presets').innerHTML = presets.map(([name, f]) => `<button data-f="${f}">${name}</button>`).join('');
+$('presets').onclick = e => { const f = e.target.dataset.f; if (f) { setRunning(false); const list = f.split(',').map(Number); setFilters(list, list.length === 3 ? 1 : 0); } };
+$('run').onclick = () => setRunning(!running);
+$('one').onclick = () => { launch(); wake(); };
+$('many').onclick = () => { for (let i = 0; i < 10000; i++) count(sendPhoton()); showResult(); };
+$('clear').onclick = () => { setRunning(false); clearCounts(); draw(); };
+$('angle').oninput = e => turn(selected, +e.target.value);
+$('add').onclick = () => { const a = filters[selected], b = filters[selected + 1] ?? a + 90; filters.splice(selected + 1, 0, Math.round((a + b) / 2) % 181); setFilters(filters, selected + 1); };
+$('remove').onclick = () => { filters.splice(selected, 1); setFilters(filters, Math.min(selected, filters.length - 1)); };
+for (const r of document.getElementsByName('rule')) r.onchange = () => { keepDirection = r.value === 'keep' && r.checked; clearCounts(); draw(); };
+
+const stage = $('stage');
+let drag = null;
+stage.addEventListener('pointerdown', e => {
+  const g = e.target.closest('[data-i]'); if (!g) return;
+  const i = +g.dataset.i, box = stage.getBoundingClientRect();
+  const at = ev => Math.atan2(midY() - (ev.clientY - box.top), ev.clientX - box.left - filterX(i)) * 180 / Math.PI;
+  drag = {i, at, from: at(e), angle: filters[i]};
+  stage.setPointerCapture(e.pointerId);
+  selected = i; draw(); stage.querySelector(`[data-i="${i}"]`).focus({focusVisible: false});
+});
+stage.addEventListener('mousedown', e => e.preventDefault());   // keeps the keyboard focus on the filter
+stage.addEventListener('pointermove', e => { if (drag) turn(drag.i, (((drag.angle + drag.at(e) - drag.from) % 180) + 180) % 180); });
+for (const t of ['pointerup', 'pointercancel']) stage.addEventListener(t, () => drag = null);
+stage.addEventListener('keydown', e => {
+  const i = e.target.dataset?.i, by = {ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 15, PageDown: -15}[e.key];
+  if (i === undefined || !by) return;
+  e.preventDefault(); turn(+i, Math.min(180, Math.max(0, filters[i] + by)));
+});
+stage.addEventListener('focusin', e => { const i = e.target.dataset?.i; if (i !== undefined && +i !== selected) { selected = +i; draw(); } });
+new ResizeObserver(() => { if (stage.clientWidth !== W || stage.clientHeight !== H) draw(); }).observe(stage);
+draw();
+}
+</script>
+</body>
+</html>

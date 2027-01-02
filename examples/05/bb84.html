@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BB84 simulator</title>
+<meta name="description" content="Send photons from Alice to Bob, let Eve listen, and watch the errors in the shared key.">
+<style>
+:root{--blue:#1f5fa8;--orange:#c2410c;--beam:#f2b705;--ink:#1c2430;--grey:#555;--pale:#fff3c9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Inter,system-ui,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light}
+header,main{padding:0 max(20px,calc((100vw - 1160px)/2))}
+header{background:var(--beam);padding-block:16px}
+h1{margin:0;font-size:32px;line-height:1.1}h2{font-size:20px;margin:0 0 6px}p{margin:0}
+main{padding-block:14px 32px}
+#stage{display:block;width:100%;height:150px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px 40px;align-items:start}
+button,input{font:inherit}
+button{min-height:44px;min-width:48px;padding:6px 14px;border:1.5px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);cursor:pointer}
+button.main{background:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+input[type=range]{flex:1 1 140px;height:44px;accent-color:var(--orange)}
+output{font-weight:700;min-width:3.4em;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
+th{font-weight:400;text-align:right;padding-right:10px;white-space:nowrap}
+td{width:42px;min-width:38px;height:34px;text-align:center;border:1px solid #d5dbe3}
+td.keep{background:var(--pale)}td.key{background:var(--beam);font-weight:700}td.bad{background:var(--orange);color:#fff;font-weight:700}td.off{color:#9aa5b3}
+#big{font-size:40px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.meter{position:relative;height:22px;background:#e8eef6;border-radius:4px;margin:8px 0 26px}
+.meter i{display:block;height:100%;background:var(--orange);border-radius:4px;width:0}
+.meter span{position:absolute;top:0;height:30px;border-left:2px solid var(--ink)}.meter em{position:absolute;top:26px;font-style:normal;font-size:14px;color:var(--grey);white-space:nowrap}
+#say{min-height:3em}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>BB84 simulator</h1><p>Alice sends single photons to Bob. Does anybody listen on the way?</p></header>
+<main>
+  <svg id="stage" role="img" aria-label="The last photon on its way from Alice to Bob"></svg>
+  <div class="row">
+    <button id="one" class="main">Send 1 photon</button><button id="many">Send 1000</button><button id="reset">Start again</button>
+    <label for="eve">Eve measures</label><input type="range" id="eve" min="0" max="100" step="5" value="0"><output id="eveText">0%</output>
+  </div>
+  <div class="cols">
+    <div>
+      <h2>The last photons</h2>
+      <div class="scroll"><table id="table"></table></div>
+      <p id="say" aria-live="polite"></p>
+    </div>
+    <div>
+      <h2>Errors in the kept bits</h2>
+      <p id="big">–</p>
+      <div class="meter"><i id="fill"></i><span style="left:36.7%"></span><em style="left:36.7%">11%: stop</em></div>
+      <p id="count"></p>
+    </div>
+  </div>
+</main>
+<script>
+{
+// Basis 0 is Z (directions 0 and 90 degrees), basis 1 is X (45 and 135 degrees).
+const $ = id => document.getElementById(id), flip = () => Math.random() < .5 ? 0 : 1;
+const measure = (photon, basis) => photon.basis === basis ? photon.bit : flip();       // wrong basis: a fair coin
+let rounds = [], kept = 0, errors = 0, sent = 0;
+function send() {
+  const alice = {bit: flip(), basis: flip()}; let onTheWay = alice, eve = null;
+  if (Math.random() * 100 < +$('eve').value) { const basis = flip(); eve = {basis, bit: measure(alice, basis)}; onTheWay = eve; }
+  const basis = flip(), bob = {basis, bit: measure(onTheWay, basis)};
+  const keep = alice.basis === basis;
+  sent++; if (keep) { kept++; if (alice.bit !== bob.bit) errors++; }
+  return {alice, eve, bob, keep};
+}
+const svgEl = (name, attrs, text) => { const e = document.createElementNS('http://www.w3.org/2000/svg', name); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; $('stage').append(e); return e; };
+const angle = s => 45 * s.basis + 90 * s.bit, ket = s => ['|0⟩', '|1⟩', '|+⟩', '|−⟩'][2 * s.basis + s.bit];
+function photon(x, y, s, color) {
+  const r = $('stage').clientWidth < 420 ? 21 : 27, a = angle(s) * Math.PI / 180, dx = (r - 5) * Math.cos(a), dy = (r - 5) * Math.sin(a);
+  svgEl('circle', {cx: x, cy: y, r, fill: '#fff3c9', stroke: '#f2b705', 'stroke-width': 2});
+  svgEl('line', {x1: x - dx, y1: y + dy, x2: x + dx, y2: y - dy, stroke: color, 'stroke-width': 5, 'stroke-linecap': 'round'});
+  svgEl('text', {x, y: y + 48, 'text-anchor': 'middle', 'font-size': 16, fill: '#1c2430'}, ket(s));
+}
+function person(x, name, s, color, line) {
+  svgEl('rect', {x: x - 44, y: 32, width: 88, height: 62, rx: 8, fill: '#fff', stroke: color, 'stroke-width': 2});
+  svgEl('text', {x, y: 22, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, fill: color}, name);
+  if (s) {
+    svgEl('text', {x, y: 58, 'text-anchor': 'middle', 'font-size': 16, fill: '#1c2430'}, 'basis ' + 'ZX'[s.basis]);
+    svgEl('text', {x, y: 82, 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, fill: '#1c2430'}, `${line} ${s.bit}`);
+  }
+}
+function draw() {
+  const W = $('stage').clientWidth, r = rounds[rounds.length - 1], left = 50, right = W - 50, mid = W / 2;
+  $('stage').setAttribute('viewBox', `0 0 ${W} 150`); $('stage').replaceChildren();
+  svgEl('line', {x1: left, y1: 63, x2: right, y2: 63, stroke: '#f2b705', 'stroke-width': 6});
+  const spying = +$('eve').value > 0;
+  person(left, 'Alice', r?.alice, '#1f5fa8', 'sends');
+  if (spying) person(mid, 'Eve', r?.eve, '#c2410c', 'sees');
+  person(right, 'Bob', r?.bob, '#1f5fa8', 'reads');
+  if (r) {
+    photon(spying ? (left + mid) / 2 : mid, 63, r.alice, '#1f5fa8');
+    if (spying) photon((mid + right) / 2, 63, r.eve || r.alice, r.eve ? '#c2410c' : '#1f5fa8');
+  }
+  const last = rounds.slice(-Math.max(5, Math.min(12, Math.floor((Math.min(W, 1160) * (W > 780 ? .58 : 1) - 105) / 43))));
+  const row = (name, f) => `<tr><th scope="row">${name}</th>${last.map(f).join('')}</tr>`;
+  $('table').innerHTML = last.length ? row("Alice's bit", x => `<td>${x.alice.bit}</td>`) + row("Alice's basis", x => `<td class="${x.keep ? 'keep' : ''}">${'ZX'[x.alice.basis]}</td>`)
+    + (spying ? row("Eve's basis", x => x.eve ? `<td>${'ZX'[x.eve.basis]}</td>` : '<td class="off">–</td>') : '')
+    + row("Bob's basis", x => `<td class="${x.keep ? 'keep' : ''}">${'ZX'[x.bob.basis]}</td>`) + row("Bob's result", x => `<td>${x.bob.bit}</td>`)
+    + row('Key bit', x => x.keep ? `<td class="${x.alice.bit === x.bob.bit ? 'key' : 'bad'}">${x.bob.bit}</td>` : '<td class="off">–</td>') : '';
+  const q = kept ? errors / kept : 0;
+  $('big').textContent = kept ? (100 * q).toFixed(1) + '%' : '–';
+  $('fill').style.width = Math.min(100, 100 * q / .3) + '%';
+  $('count').textContent = sent ? `${sent.toLocaleString('en')} photons sent, ${kept.toLocaleString('en')} kept (same basis), ${errors.toLocaleString('en')} wrong.` : 'Nothing sent yet.';
+  $('say').textContent = !r ? 'Send one photon. When do Alice and Bob keep the bit?' : !r.keep ? 'Different bases: Bob got a fair coin. They drop this bit.'
+    : r.alice.bit === r.bob.bit ? 'Same basis: they keep this bit, and it agrees.' : 'Same basis, but the bits differ. Eve measured in the other basis and changed the photon.';
+}
+$('one').onclick = () => { rounds.push(send()); draw(); };
+$('many').onclick = () => { for (let i = 0; i < 1000; i++) rounds.push(send()); rounds = rounds.slice(-20); draw(); };
+$('reset').onclick = () => { rounds = []; kept = errors = sent = 0; draw(); };
+$('eve').oninput = () => { $('eveText').textContent = $('eve').value + '%'; rounds = []; kept = errors = sent = 0; draw(); };
+window.addEventListener('resize', draw);
+draw();
+}
+</script>
+</body>
+</html>

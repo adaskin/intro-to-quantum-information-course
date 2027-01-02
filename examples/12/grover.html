@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grover simulator</title>
+<meta name="description" content="Watch Grover search as a rotation: one reflection marks the solutions, the other one mirrors all amplitudes at their mean.">
+<style>
+:root{--blue:#1f5fa8;--orange:#c2410c;--beam:#f2b705;--ink:#1c2430;--grey:#555;--pale:#fff3c9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Inter,system-ui,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light}
+header,main{padding:0 max(20px,calc((100vw - 1160px)/2))}
+header{background:var(--beam);padding-block:16px}
+h1{margin:0;font-size:32px;line-height:1.1}h2{font-size:19px;margin:8px 0 2px}p{margin:0}
+main{padding-block:12px 32px}
+svg{display:block;width:100%}
+.two{display:grid;grid-template-columns:minmax(260px,5fr) 7fr;gap:8px 28px}@media(max-width:760px){.two{grid-template-columns:1fr}}
+#plane,#bars{height:300px}
+button,input{font:inherit}
+button{min-height:44px;padding:6px 14px;border:1.5px solid var(--blue);border-radius:8px;background:#fff;color:var(--blue);cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.main{background:var(--blue);color:#fff}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px 24px;align-items:center}
+.row label{display:flex;align-items:center;gap:10px;flex:1 1 260px}
+input[type=range]{flex:1 1 100px;height:44px;accent-color:var(--blue)}
+output{font-weight:700;min-width:3.2em;font-variant-numeric:tabular-nums}
+#say{background:var(--pale);padding:10px 14px;border-radius:8px;margin-top:10px}
+.key{color:var(--grey);font-size:15px}.key b{color:var(--orange)}
+</style>
+</head>
+<body>
+<header><h1>Grover simulator</h1><p>Two mirrors make a rotation. When should we stop and measure?</p></header>
+<main>
+  <div class="row">
+    <label>Qubits <input type="range" id="n" min="2" max="10" value="4"><output id="nOut"></output></label>
+    <label>Solutions <input type="range" id="m" min="1" max="4" value="1"><output id="mOut"></output></label>
+  </div>
+  <div class="row"><button id="next" class="main">Next mirror</button><button id="full">One full step</button><button id="measure">Measure</button><button id="reset">Start again</button></div>
+  <div class="two">
+    <div><h2>The state as a vector</h2><svg id="plane" role="img" aria-label="The state in the plane of wrong and right answers"></svg></div>
+    <div><h2>The amplitudes</h2><svg id="bars" role="img" aria-label="Amplitude of every number"></svg></div>
+  </div>
+  <p id="say" aria-live="polite"></p>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id);
+let steps = 0, half = false, seen = null;                 // full steps done; oracle done but not the second mirror
+const el = (svg, name, attrs, text) => { const e = document.createElementNS('http://www.w3.org/2000/svg', name); for (const a in attrs) e.setAttribute(a, attrs[a]); if (text !== undefined) e.textContent = text; svg.append(e); };
+const size = () => { const N = 2 ** +$('n').value, M = Math.min(+$('m').value, N / 2); return {N, M, theta: Math.asin(Math.sqrt(M / N))}; };
+const solutions = (N, M) => Array.from({length: M}, (_, i) => Math.floor((i + .62) * N / M));
+function draw() {
+  const {N, M, theta} = size(), angle = (half ? -1 : 1) * (2 * steps + 1) * theta;
+  const right = Math.sin(angle) / Math.sqrt(M), wrong = Math.cos(angle) / Math.sqrt(N - M), marked = solutions(N, M), p = Math.sin(angle) ** 2;
+  $('nOut').textContent = $('n').value; $('mOut').textContent = M;
+  let svg = $('plane'), W = svg.clientWidth, H = 300, R = Math.min(118, W / 2 - 70), cx = W / 2 - 10, cy = H / 2;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.replaceChildren();
+  el(svg, 'circle', {cx, cy, r: R, fill: '#f7f9fc', stroke: '#9aa5b3', 'stroke-width': 1.5});
+  el(svg, 'line', {x1: cx - R, y1: cy, x2: cx + R, y2: cy, stroke: '#9aa5b3'}); el(svg, 'line', {x1: cx, y1: cy - R, x2: cx, y2: cy + R, stroke: '#9aa5b3'});
+  el(svg, 'line', {x1: cx - (R + 12) * Math.cos(theta), y1: cy + (R + 12) * Math.sin(theta), x2: cx + (R + 12) * Math.cos(theta), y2: cy - (R + 12) * Math.sin(theta), stroke: '#555', 'stroke-dasharray': '6 5', 'stroke-width': 1.5});
+  el(svg, 'line', {x1: cx, y1: cy, x2: cx + R * Math.cos(angle), y2: cy - R * Math.sin(angle), stroke: '#1f5fa8', 'stroke-width': 5, 'stroke-linecap': 'round'});
+  el(svg, 'circle', {cx: cx + R * Math.cos(angle), cy: cy - R * Math.sin(angle), r: 7, fill: '#1f5fa8'});
+  el(svg, 'text', {x: cx, y: cy - R - 8, 'text-anchor': 'middle', 'font-size': 15, fill: '#c2410c'}, 'right answers');
+  el(svg, 'text', {x: cx + R + 6, y: cy + 20, 'font-size': 15, fill: '#555'}, 'wrong');
+  el(svg, 'text', {x: cx + (R + 16) * Math.cos(theta), y: cy - (R + 16) * Math.sin(theta) + 2, 'font-size': 15, fill: '#555'}, 'start');
+  svg = $('bars'); W = svg.clientWidth; svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.replaceChildren();
+  const w = W / N, mid = 168, scale = 150, mean = (right * M + wrong * (N - M)) / N;
+  for (let k = 0; k < N; k++) {
+    const good = marked.includes(k), a = good ? right : wrong, wide = Math.max(good ? 3 : 0, w * (N > 64 ? 1 : .78));
+    el(svg, 'rect', {x: (k + .5) * w - wide / 2, y: a > 0 ? mid - scale * a : mid, width: wide, height: Math.max(.8, scale * Math.abs(a)), fill: good ? '#c2410c' : '#1f5fa8'});
+  }
+  el(svg, 'line', {x1: 0, y1: mid, x2: W, y2: mid, stroke: '#1c2430'});
+  el(svg, 'line', {x1: 0, y1: mid - scale * mean, x2: W, y2: mid - scale * mean, stroke: '#555', 'stroke-dasharray': '6 5', 'stroke-width': 1.5});
+  el(svg, 'text', {x: 2, y: 14, 'font-size': 14, fill: '#555'}, `${N} numbers; dashed line: the mean`);
+  const best = Math.max(0, Math.round(Math.PI / 4 / theta - .501));
+  let text = half ? 'First mirror: the right answers changed their sign. Now mirror everything at the mean.' : `After ${steps} full step${steps === 1 ? '' : 's'}: the chance of a right answer is ${(100 * p).toFixed(1)}%.`;
+  if (!half) text += steps < best ? ` Best number of steps: ${best}.` : steps === best ? ' This is the best moment to measure.' : ' Too far! The vector turned past the top.';
+  if (seen !== null) text += ` You measured ${seen}: ${marked.includes(seen) ? 'a right answer' : 'a wrong answer'}. The state is used up, so start again.`;
+  $('say').textContent = text;
+  for (const id of ['next', 'full', 'measure']) $(id).disabled = seen !== null || (id === 'measure' && half);
+}
+$('next').onclick = () => { if (half) steps++; half = !half; draw(); };
+$('full').onclick = () => { steps++; half = false; draw(); };
+$('measure').onclick = () => {
+  const {N, M, theta} = size(), marked = solutions(N, M);
+  if (Math.random() < Math.sin((2 * steps + 1) * theta) ** 2) seen = marked[Math.floor(Math.random() * M)];
+  else do seen = Math.floor(Math.random() * N); while (marked.includes(seen));
+  draw();
+};
+const clear = () => { steps = 0; half = false; seen = null; draw(); };
+$('reset').onclick = clear; $('n').oninput = clear; $('m').oninput = clear;
+window.addEventListener('resize', draw);
+draw();
+}
+</script>
+</body>
+</html>
